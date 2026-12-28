@@ -57,7 +57,7 @@ jobs:
         shell: pwsh
         run: ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
 
-      - name: Configure, build, test and package 88emu
+      - name: Configure, build and package 88emu
         shell: pwsh
         run: ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator -BuildPath ./vendor/gearmulator/build-88emu-win64
 

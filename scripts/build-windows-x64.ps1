@@ -46,7 +46,7 @@ $ConfigureArguments = @(
     "-Dgearmulator_BUILD_JUCEPLUGIN=ON",
     "-Dgearmulator_BUILD_JUCEPLUGIN_Standalone=ON",
     "-Dgearmulator_BUILD_JUCEPLUGIN_VST2=OFF",
-    "-Dgearmulator_BUILD_JUCEPLUGIN_VST3=OFF",
+    "-Dgearmulator_BUILD_JUCEPLUGIN_VST3=ON",
     "-Dgearmulator_BUILD_JUCEPLUGIN_CLAP=OFF",
     "-Dgearmulator_BUILD_JUCEPLUGIN_LV2=OFF",
     "-Dgearmulator_BUILD_JUCEPLUGIN_AU=OFF",
@@ -77,7 +77,7 @@ Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
     "--build", $BuildPath,
     "--config", "Release",
     "--parallel", "4"
-) -Description "Build 88emuPlayer and 88emu Headless CLAP"
+) -Description "Build 88emuPlayer Standalone, VST3 and 88emu Headless CLAP"
 
 Push-Location $BuildPath
 try {

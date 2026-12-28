@@ -1,0 +1,4 @@
+[submodule "vendor/s-carcass"]
+	path = vendor/s-carcass
+	url = https://github.com/yayulabuki-png/s-carcass.git
+	branch = dev/xv3080

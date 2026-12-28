@@ -76,3 +76,15 @@ Firmware images are not downloaded or included by this build. The emulator needs
 ## Licensing
 
 Gearmulator is licensed under **GNU GPL v3**. Any distributed derivative work that includes or modifies Gearmulator code must comply with that license, preserve applicable copyright and license notices, and provide the corresponding source under GPL-compatible terms. Check the licenses of all upstream submodules and any assets separately before redistribution. See [UPSTREAM.md](UPSTREAM.md).
+
+## XV-3080 emulator development
+
+XV-3080 board, LCD, front-panel and ROM research is maintained in the separate [s-carcass fork](https://github.com/yayulabuki-png/s-carcass), based on [superctr/sound-carcass](https://github.com/superctr/sound-carcass).
+
+The repository is linked here as the `vendor/s-carcass` Git submodule. This is a pinned source reference only: it does not enter the Gearmulator/88emu build or patch pipeline. Emulator changes are made and tested in `yayulabuki-png/s-carcass` on the `dev/xv3080` branch; this repository only records the submodule revision when a cross-project reference is needed.
+
+Initialize it after cloning with:
+
+```powershell
+git submodule update --init --recursive
+```

@@ -11,14 +11,7 @@ namespace scemu::board
     };
     extern const size_t all_models_count = sizeof(all_models) / sizeof(all_models[0]);
 
-    struct editor_file_t
-    {
-        const char* name;
-        const unsigned char* data;
-        size_t size;
-    };
-
-    // No unrelated Korg card bundles are exposed in this three-model build.
+    typedef struct { const char* name; const unsigned char* data; size_t size; } editor_file_t;
     extern const editor_file_t card_bundle[] = {{nullptr, nullptr, 0}};
     extern const size_t card_bundle_count = 0;
 }

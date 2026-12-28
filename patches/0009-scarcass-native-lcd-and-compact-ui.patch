@@ -36,7 +36,7 @@
  			if(_snapshot.type == emu88Lib::HardwareDevice::DisplaySnapshot::Type::Graphic)
  			{
 +				const auto rgbaSize = static_cast<size_t>(_snapshot.width) * _snapshot.height * 4u;
-+				if(_snapshot.width && _snapshot.height && _snapshot.rgba.size() == rgbaSize)
++				if(_snapshot.width && _snapshot.height && _snapshot.mono.size() == rgbaSize)
 +				{
 +					m_source = juce::Image(juce::Image::ARGB, _snapshot.width, _snapshot.height, false);
 +					const juce::Image::BitmapData target(m_source, juce::Image::BitmapData::writeOnly);
@@ -44,8 +44,8 @@
 +						for(int x = 0; x < _snapshot.width; ++x)
 +						{
 +							const auto offset = (static_cast<size_t>(y) * _snapshot.width + x) * 4u;
-+							target.setPixelColour(x, y, juce::Colour(_snapshot.rgba[offset], _snapshot.rgba[offset + 1],
-+							                                           _snapshot.rgba[offset + 2], _snapshot.rgba[offset + 3]));
++							target.setPixelColour(x, y, juce::Colour(_snapshot.mono[offset], _snapshot.mono[offset + 1],
++							                                           _snapshot.mono[offset + 2], _snapshot.mono[offset + 3]));
 +						}
 +					m_canvas->setFixedTextureSize(_snapshot.width, _snapshot.height);
 +					m_canvas->repaint();

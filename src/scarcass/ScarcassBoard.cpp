@@ -1,4 +1,5 @@
 #include "ScarcassBoard.h"
+#include "host/glass.h"
 #include "PanelButtons.h"
 
 #include <algorithm>
@@ -337,6 +338,26 @@ namespace emu88Lib
         if(!scemu_bitmap(m_machine, frame.data()))
             return false;
         pixels.assign(frame.begin(), frame.begin() + static_cast<size_t>(width) * height);
+        return true;
+    }
+
+    bool ScarcassBoard::renderGlass(const bool blink, std::vector<uint8_t>& rgba, int& width, int& height)
+    {
+        width = height = 0;
+        if(!m_machine)
+            return false;
+
+        rgba.resize(static_cast<size_t>(SCEMU_GLASS_PIXELS) * 4u);
+        if(!scemu::host::scemu_glass(m_machine, modelName(m_model), blink, 1, false,
+                                     rgba.data(), &width, &height) ||
+           width <= 0 || height <= 0 ||
+           static_cast<size_t>(width) * static_cast<size_t>(height) * 4u > rgba.size())
+        {
+            rgba.clear();
+            width = height = 0;
+            return false;
+        }
+        rgba.resize(static_cast<size_t>(width) * static_cast<size_t>(height) * 4u);
         return true;
     }
 

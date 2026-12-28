@@ -9,7 +9,7 @@ This repository keeps our changes as small, reviewable patches instead of copyin
 - OS / architecture: Windows 10/11 x64
 - Compiler: MSVC x64 on GitHub Actions `windows-2022`
 - Build system: CMake
-- Products: 88emuPlayer Standalone and 88emu Headless CLAP
+- Products: 88emuPlayer Standalone (same upstream UI) and 88emu Headless CLAP
 - Upstream repository: `dsp56300/gearmulator`
 - Pinned upstream revision: `e9108b3c51187e6aae868d2cd856ec2f5600938e`
 
@@ -17,7 +17,7 @@ The upstream project uses C++20 and supports 64-bit x86. 88emu covers Roland MT-
 
 ## Build with GitHub Actions
 
-The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, configures a Release x64 build, runs CTest and uploads ZIP packages.
+The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, restores a cached Release x64 build and uploads ZIP packages. Test targets are disabled during this simple GUI-feature iteration.
 
 Run it from the repository's **Actions** tab with **Run workflow**, or push a change to `main` or a `dev/**` branch.
 
@@ -36,7 +36,7 @@ pwsh ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
 pwsh ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator
 ```
 
-The ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`.
+The CMake build directory is cached between runs for incremental recompilation. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`.
 
 ## Adding a feature
 

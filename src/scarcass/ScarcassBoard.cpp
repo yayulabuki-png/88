@@ -196,7 +196,7 @@ namespace emu88Lib
             return;
         PendingMidi pending;
         if(!event.sysex.empty())
-            pending.bytes = event.sysex;
+            pending.bytes.assign(event.sysex.begin(), event.sysex.end());
         else
         {
             const auto length = static_cast<size_t>(synthLib::MidiBufferParser::lengthFromStatusByte(event.a));

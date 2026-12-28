@@ -69,11 +69,12 @@ namespace emu88Lib
         {
             std::vector<uint8_t> bytes;
             size_t offset = 0;
+            uint8_t port = 0;
         };
 
 
         static void midiOutThunk(int port, const uint8_t* bytes, size_t count, void* user);
-        void midiOut(const uint8_t* bytes, size_t count);
+        void midiOut(int port, const uint8_t* bytes, size_t count);
         void flushMidi();
 
         scemu_t* m_machine = nullptr;
@@ -81,8 +82,13 @@ namespace emu88Lib
         std::string m_error;
         uint64_t m_buttons = 0;
         std::deque<PendingMidi> m_pendingMidi;
-        std::vector<uint8_t> m_midiOutBytes;
-        synthLib::MidiBufferParser m_midiOutParser{synthLib::MidiEventSource::Device};
+        std::array<std::vector<uint8_t>, 4> m_midiOutBytes;
+        std::array<synthLib::MidiBufferParser, 4> m_midiOutParsers{
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device}
+        };
         std::array<int32_t, SCEMU_MAX_OUTPUTS * 2> m_frame{};
         uint64_t m_renderedSamples = 0;
     };

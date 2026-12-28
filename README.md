@@ -36,13 +36,13 @@ ROM images and card files are not included in the ZIP or embedded in the project
 
 ## Build with GitHub Actions
 
-The `Windows x64 88emu` workflow checks out the pinned Gearmulator and s-carcass revisions (including recursive submodules), applies the ordered Gearmulator and s-carcass compatibility patches, restores the Release x64 CMake build directory, and enables the shared MSVC compiler cache with `sccache`. It builds Standalone, VST3 and Headless CLAP, then builds and runs only the focused `hardwareDevice` regression test before uploading the ZIP packages.
+The `Windows x64 88emu` workflow checks out the pinned Gearmulator and s-carcass revisions (including recursive submodules), initializes the x64 MSVC developer environment, and builds with the Ninja generator so CMake's compiler launcher can invoke `sccache`. It restores the Release x64 Ninja build directory and shared compiler cache, builds Standalone, VST3 and Headless CLAP, then builds and runs only the focused `hardwareDevice` regression test before uploading the ZIP packages.
 
 Run it from the repository's **Actions** tab with **Run workflow**, or push a change to `main` or a `dev/**` branch.
 
 ## Build locally on Windows x64
 
-Install Git, a current CMake release (3.25 or later recommended for MSVC compiler-cache debug information), Visual Studio 2022 with the Desktop development with C++ workload, and PowerShell 7. Install `sccache` as well to reuse compiler outputs locally; on Windows it can be installed with `winget install Mozilla.sccache`.
+Install Git, Ninja, a current CMake release (3.25 or later for MSVC compiler-cache debug information), Visual Studio 2022 with the Desktop development with C++ workload, and PowerShell 7. Run the build from an x64 Visual Studio Developer PowerShell so `cl.exe` is on `PATH`. Install `sccache` as well to reuse compiler outputs locally; on Windows it can be installed with `winget install Mozilla.sccache`. Ninja can be installed with `winget install Ninja-build.Ninja`.
 
 From this repository's root:
 
@@ -55,7 +55,7 @@ pwsh ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
 pwsh ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator
 ```
 
-The CMake build directory is cached between runs so CMake/Ninja or MSBuild can reuse configured targets and unchanged object files. On GitHub Actions, `sccache` also stores MSVC C/C++ compilation results in the Actions cache, so a source change recompiles only affected translation units while matching compiler inputs reuse prior outputs. The workflow prints `sccache --show-stats` after each run. Locally, `build-windows-x64.ps1` automatically enables `sccache` when it is on `PATH` and safely falls back to the build-directory cache otherwise. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`, including `TheUsualSuspects-88emuPlayer-VST3-2.2.33-win64.zip`.
+The `Ninja` build directory is cached between runs so Ninja can reuse the generated build graph and unchanged object files. CMake's Visual Studio generator does not execute `CMAKE_CXX_COMPILER_LAUNCHER`, so the workflow explicitly uses Ninja with the x64 MSVC developer environment; this makes `sccache` an actual MSVC compiler wrapper rather than a configured-but-unused option. Matching compiler inputs reuse cached objects from the GitHub Actions cache. The build script reports compiler-cache counters immediately after compilation and automatically falls back to ordinary Ninja incremental builds when `sccache` is not installed. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64-ninja`, including `TheUsualSuspects-88emuPlayer-VST3-2.2.33-win64.zip`.
 
 ## Adding a feature
 

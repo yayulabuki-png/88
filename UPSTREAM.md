@@ -34,12 +34,12 @@ The 88emu integration uses the s-carcass JV-1080, JV-2080 and XV-3080 board impl
 
 ## Build cache
 
-The hosted workflow uses two independent cache layers:
+The hosted workflow uses two independent cache layers. The project uses the Ninja generator inside an x64 MSVC developer environment because CMake's compiler-launcher property is executed by Makefile and Ninja generators, not the Visual Studio generator.
 
-1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64`, preserving the CMake generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, build scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
+1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64-ninja`, preserving the Ninja generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, build scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
 2. `mozilla-actions/sccache-action` provides the shared compiler cache. CMake uses `sccache` as the C and C++ compiler launcher, with embedded MSVC debug information for cache-compatible object compilation. `SCCACHE_GHA_ENABLED=true` stores cache entries in GitHub Actions cache; each run reports hit/miss statistics.
 
-The two layers are intentionally separate: CMake still decides which translation units need rebuilding, while sccache reuses a matching compilation result even when the CMake build directory is regenerated or restored from a nearby key. Local builds use sccache automatically when installed; otherwise they fall back to ordinary CMake incremental builds.
+The two layers are intentionally separate: Ninja still decides which translation units need rebuilding, while sccache reuses a matching MSVC compilation result even when the CMake build directory is regenerated or restored from a nearby key. Local builds use sccache automatically when installed; otherwise they fall back to ordinary CMake incremental builds.
 
 ## Licensing and redistribution
 

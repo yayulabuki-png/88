@@ -24,8 +24,15 @@ function Invoke-CheckedCommand {
 
 $UpstreamPath = (Resolve-Path -LiteralPath $UpstreamPath).Path
 if ([string]::IsNullOrWhiteSpace($BuildPath)) {
-    $BuildPath = Join-Path $UpstreamPath "build-88emu-win64"
+    $BuildPath = Join-Path $UpstreamPath "build-88emu-win64-ninja"
 }
+if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
+    throw "MSVC x64 compiler is not on PATH. Run this script from an x64 Visual Studio Developer PowerShell."
+}
+if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+    throw "Ninja is not on PATH. Install Ninja and make sure ninja.exe is available."
+}
+
 $BuildPath = [System.IO.Path]::GetFullPath($BuildPath)
 
 if (-not (Test-Path -LiteralPath (Join-Path $UpstreamPath ".git"))) {
@@ -106,7 +113,8 @@ Write-Host "Build directory: $BuildPath"
 $ConfigureArguments = @(
     "-S", $UpstreamPath,
     "-B", $BuildPath,
-    "-A", "x64",
+    "-G", "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release",
 
     "-DBUILD_TESTING=OFF",
     "-DSCARCASS_PROJECT_ROOT=$ProjectRoot",
@@ -143,6 +151,7 @@ $Sccache = Get-Command sccache -ErrorAction SilentlyContinue
 if ($Sccache) {
     Write-Host "Compiler cache: $($Sccache.Source)"
     Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--version") -Description "Check sccache"
+    Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--start-server") -Description "Start compiler cache server"
     $ConfigureArguments += @(
         "-DCMAKE_C_COMPILER_LAUNCHER=sccache",
         "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache",
@@ -166,6 +175,12 @@ Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
     "--config", "Release",
     "--parallel", "4"
 ) -Description "Build 88emuPlayer Standalone, VST3 and 88emu Headless CLAP"
+
+if ($Sccache) {
+    # Capture counters immediately after compilation, before packaging and test setup can
+    # leave the sccache daemon idle long enough to shut down.
+    Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--show-stats") -Description "Report compiler cache after Release build"
+}
 
 # Compile and execute the focused 88emu hardware/MIDI regression test. The regular
 # release build keeps BUILD_TESTING=OFF so unrelated test executables are not built.

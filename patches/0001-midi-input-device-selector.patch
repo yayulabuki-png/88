@@ -1,7 +1,7 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
-@@ -385,6 +385,80 @@
+@@ -385,6 +385,81 @@
              auto midiInputs = juce::MidiInput::getAvailableDevices();
              for (int i = midiInputs.size(); --i >= 0;)
                  if (jucePlayer::PortMidiBridge::isOwnVirtualPortName(midiInputs[i].name))
@@ -76,6 +76,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/sour
 +
 +                        m_processor.config().setValue("guiMidiInputDevice", primaryIdentifier);
 +                        m_processor.config().saveIfNeeded();
++                        persistAudioMidiSettings();
 +                        reopenSettings("pageSettingsMidi", "btSettingsMidi");
 +                    });
 +            }

@@ -9,15 +9,17 @@ This repository keeps our changes as small, reviewable patches instead of copyin
 - OS / architecture: Windows 10/11 x64
 - Compiler: MSVC x64 on GitHub Actions `windows-2022`
 - Build system: CMake
-- Products: 88emuPlayer Standalone (same upstream UI) and 88emu Headless CLAP
+- Products: 88emuPlayer Standalone, 88emuPlayer VST3 (same Processor, Editor and skin assets), and 88emu Headless CLAP
 - Upstream repository: `dsp56300/gearmulator`
 - Pinned upstream revision: `e9108b3c51187e6aae868d2cd856ec2f5600938e`
 
 The upstream project uses C++20 and supports 64-bit x86. 88emu covers Roland MT-32/CM devices and the Sound Canvas family.
 
+The VST3 is built from the same JUCE plugin target as the Standalone player, so its main hardware GUI, skins, part editor and engine are shared. In a DAW, audio device settings and physical MIDI input selection are host-managed: choose the MIDI input on the DAW track and route it to 88emuPlayer. The Standalone application retains its built-in MIDI device selector.
+
 ## Build with GitHub Actions
 
-The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, restores a cached Release x64 build and uploads ZIP packages. Test targets are disabled during this simple GUI-feature iteration.
+The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, restores a cached Release x64 build and uploads Standalone, VST3 and Headless CLAP ZIP packages. Test targets are disabled during this simple GUI-feature iteration.
 
 Run it from the repository's **Actions** tab with **Run workflow**, or push a change to `main` or a `dev/**` branch.
 
@@ -36,7 +38,7 @@ pwsh ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
 pwsh ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator
 ```
 
-The CMake build directory is cached between runs for incremental recompilation. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`.
+The CMake build directory is cached between runs for incremental recompilation. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`, including `TheUsualSuspects-88emuPlayer-VST3-2.2.33-win64.zip`.
 
 ## Adding a feature
 

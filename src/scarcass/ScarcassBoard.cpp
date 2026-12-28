@@ -202,6 +202,7 @@ namespace emu88Lib
         for(size_t pair = 0; pair < outputs.size(); ++pair)
             outputs[pair] = m_frame.data() + pair * 2;
         scemu_render(m_machine, outputs.data(), 1);
+        ++m_renderedSamples;
         return {m_frame[0], m_frame[1]};
     }
 
@@ -341,23 +342,34 @@ namespace emu88Lib
         return true;
     }
 
-    bool ScarcassBoard::renderGlass(const bool blink, std::vector<uint8_t>& rgba, int& width, int& height)
+    bool ScarcassBoard::renderGlass(std::vector<uint8_t>& rgba, int& width, int& height)
     {
         width = height = 0;
         if(!m_machine)
             return false;
 
-        rgba.resize(static_cast<size_t>(SCEMU_GLASS_PIXELS) * 4u);
-        if(!scemu::host::scemu_glass(m_machine, modelName(m_model), blink, 1, false,
-                                     rgba.data(), &width, &height) ||
-           width <= 0 || height <= 0 ||
-           static_cast<size_t>(width) * static_cast<size_t>(height) * 4u > rgba.size())
+        const char* model = modelName(m_model);
+        scemu::host::scemu_glass_size(model, &width, &height);
+        if(width <= 0 || height <= 0)
+        {
+            width = height = 0;
+            return false;
+        }
+
+        const auto pixelCount = static_cast<size_t>(width) * static_cast<size_t>(height);
+        rgba.resize(pixelCount * 4u);
+        const auto blinkPeriod = std::max<uint64_t>(
+            1, static_cast<uint64_t>(sampleRate()) * 410u / 1000u);
+        const bool blink = ((m_renderedSamples / blinkPeriod) & 1u) != 0;
+        int renderedWidth = 0, renderedHeight = 0;
+        if(!scemu::host::scemu_glass(m_machine, model, blink, 1, false,
+                                     rgba.data(), &renderedWidth, &renderedHeight) ||
+           renderedWidth != width || renderedHeight != height)
         {
             rgba.clear();
             width = height = 0;
             return false;
         }
-        rgba.resize(static_cast<size_t>(width) * static_cast<size_t>(height) * 4u);
         return true;
     }
 

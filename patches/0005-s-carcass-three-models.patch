@@ -271,7 +271,7 @@
 -	boards/nu10b.cpp boards/nu10b.h
 -	boards/nu20b.cpp boards/nu20b.h
  	boards/proe.cpp boards/proe.h
-@@ -226,0 +227,11 @@
+@@ -226,0 +224,11 @@
 +
 +# Isolated s-carcass integration: only JV-1080, JV-2080 and XV-3080 are registered.
 +if(NOT SCARCASS_PROJECT_ROOT)

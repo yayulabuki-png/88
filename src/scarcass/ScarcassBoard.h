@@ -46,7 +46,7 @@ namespace emu88Lib
         void lcdText(char line1[41], char line2[41]) const;
         bool bitmap(std::vector<uint8_t>& pixels, int& width, int& height);
         uint32_t bitmapGeneration() const;
-        bool renderGlass(bool blink, std::vector<uint8_t>& rgba, int& width, int& height);
+        bool renderGlass(std::vector<uint8_t>& rgba, int& width, int& height);
 
         size_t stateSize() const;
         size_t saveState(void* buffer, size_t size) const;
@@ -84,5 +84,6 @@ namespace emu88Lib
         std::vector<uint8_t> m_midiOutBytes;
         synthLib::MidiBufferParser m_midiOutParser{synthLib::MidiEventSource::Device};
         std::array<int32_t, SCEMU_MAX_OUTPUTS * 2> m_frame{};
+        uint64_t m_renderedSamples = 0;
     };
 }

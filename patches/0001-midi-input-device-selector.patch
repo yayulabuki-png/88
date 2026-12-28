@@ -1,7 +1,7 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
-@@ -385,6 +385,87 @@
+@@ -385,6 +385,89 @@
              auto midiInputs = juce::MidiInput::getAvailableDevices();
              for (int i = midiInputs.size(); --i >= 0;)
                  if (jucePlayer::PortMidiBridge::isOwnVirtualPortName(midiInputs[i].name))
@@ -94,7 +94,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/sour
 diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
-@@ -133,5 +133,9 @@
+@@ -133,6 +133,10 @@
  				<div class="hardwareMidiRow">
  					<div class="hardwareField hardwareMidiOutput"><label>Output</label><combo id="midiOutputDevice" popup="window"/></div>
  					<div id="btPortMidi" class="hardwareChoice hardwarePortMidi"><button id="button" class="settings-checkbox"/><label>Enable Virtual Port</label></div>

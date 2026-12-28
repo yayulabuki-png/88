@@ -186,7 +186,7 @@
 +		{
 +			next.leds = m_scarcass->leds();
 +			int width = 0, height = 0;
-+			if(m_scarcass->renderGlass(false, first.rgba, width, height))
++			if(m_scarcass->renderGlass(first.rgba, width, height))
 +			{
 +				first.type = DisplaySnapshot::Type::Graphic;
 +				first.width = static_cast<uint16_t>(width);

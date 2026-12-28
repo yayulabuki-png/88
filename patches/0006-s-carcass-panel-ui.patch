@@ -149,6 +149,40 @@
  		if(_model == emu88Lib::DeviceModel::ProE)
  			return _buttons & g_proeButtonMask;
  		if(usesLaBoardButtons(_model))
+@@ -424,14 +552,14 @@
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint32_t{0}) == 0,
+-	              "the CM-32P has no switches to press");
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint32_t{0}) == g_mt32ButtonMask &&
+-	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint32_t{0}) == g_mt32ButtonMask &&
+-	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint32_t{0}) == g_mt32ButtonMask,
+-	              "the LA boards share the MT-32's switch matrix");
+-	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
+-
+-	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
+-	// the board reads comes from the keyboard.
+-	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
+-	{
+-		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint32_t{0}) != 0;
+-	}
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint64_t{0}) == 0,
++	              "the CM-32P has no switches to press");
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint64_t{0}) == g_mt32ButtonMask &&
++	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint64_t{0}) == g_mt32ButtonMask &&
++	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint64_t{0}) == g_mt32ButtonMask,
++	              "the LA boards share the MT-32's switch matrix");
++	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
++
++	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
++	// the board reads comes from the keyboard.
++	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
++	{
++		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint64_t{0}) != 0;
++	}
+@@ -455,2 +583,2 @@
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint32_t{0}) == g_sc880ButtonMask,
+-	              "the SC-880's switches are at the positions its firmware names");
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint64_t{0}) == g_sc880ButtonMask,
++	              "the SC-880's switches are at the positions its firmware names");
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorPanel.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorPanel.cpp
 @@ -100,7 +100,11 @@
@@ -431,6 +465,9 @@
  
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
+@@ -27,1 +27,1 @@
+-		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device"/>
++		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
 @@ -155,6 +155,213 @@
  			<button id="btMv30Down" class="hit mv30Arrow" style="left: 478.667dp; top: 55dp; width: 18.667dp; height: 10dp;" title="Cursor down (Down arrow)"><div class="mv30Face mv30_down"/></button>
  		</div>
@@ -700,44 +737,3 @@
  )
  juce_add_binary_data(88emuplayer_BinaryData SOURCES ${HARDWARE_ASSETS})
  juce_add_plugin(88emuplayer
---- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
-+++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
-@@ -27,1 +27,1 @@
--		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device"/>
-+		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
---- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorBindings.h
-+++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorBindings.h
-@@ -424,14 +552,14 @@
--	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint32_t{0}) == 0,
--	              "the CM-32P has no switches to press");
--	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint32_t{0}) == g_mt32ButtonMask &&
--	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint32_t{0}) == g_mt32ButtonMask &&
--	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint32_t{0}) == g_mt32ButtonMask,
--	              "the LA boards share the MT-32's switch matrix");
--	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
--
--	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
--	// the board reads comes from the keyboard.
--	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
--	{
--		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint32_t{0}) != 0;
--	}
-+	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint64_t{0}) == 0,
-+	              "the CM-32P has no switches to press");
-+	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint64_t{0}) == g_mt32ButtonMask &&
-+	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint64_t{0}) == g_mt32ButtonMask &&
-+	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint64_t{0}) == g_mt32ButtonMask,
-+	              "the LA boards share the MT-32's switch matrix");
-+	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
-+
-+	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
-+	// the board reads comes from the keyboard.
-+	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
-+	{
-+		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint64_t{0}) != 0;
-+	}
-@@ -455,2 +583,2 @@
--	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint32_t{0}) == g_sc880ButtonMask,
--	              "the SC-880's switches are at the positions its firmware names");
-+	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint64_t{0}) == g_sc880ButtonMask,
-+	              "the SC-880's switches are at the positions its firmware names");

@@ -32,7 +32,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/sour
 diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
-@@ -100,8 +100,10 @@
+@@ -100,6 +100,8 @@
  				<div class="hardwareSettingsPageHeader">
  					<h1>Audio</h1>
  				</div>
@@ -41,8 +41,6 @@ diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/s
  				<div class="hardwareSettingsSectionLabel">Audio device</div>
  				<div class="hardwareFormGrid">
  					<div class="hardwareField"><label>Driver</label><combo id="audioDeviceType" popup="window"/></div>
- 
- 			<div id="pageSettingsMidi" class="hardwareSettingsPage" style="display: none;">
 @@ -113,4 +115,5 @@
  				<div id="audioControlPanelRow" class="hardwareInlineChoices" style="display: none;">
  					<button id="btAudioControlPanel" class="button">Driver Control Panel...</button>

@@ -164,7 +164,7 @@
  				return;
  			if(auto* element = document->GetElementById(_binding.element))
  			{
-@@ -140,6 +144,9 @@
+@@ -140,6 +144,13 @@
  		for(const auto& binding : g_sc8850Buttons) wireButton(binding);
  		for(const auto& binding : g_sc880Buttons) wireButton(binding);
  		for(const auto& binding : g_proeButtons) wireButton(binding);

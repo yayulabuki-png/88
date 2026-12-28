@@ -153,7 +153,7 @@ namespace emu88Lib
             return;
         }
 
-        m_midiOutBytes.reserve(65536);
+        for(auto& bytes : m_midiOutBytes) bytes.reserve(65536);
         scemu_set_midi_out(m_machine, &ScarcassBoard::midiOutThunk, this);
         scemu_boot(m_machine);
         if(!scemu_idle(m_machine))
@@ -173,7 +173,7 @@ namespace emu88Lib
         }
         // Power-on follows the model's native firmware startup mode. The user can change
         // modes and banks through the complete physical panel after initialization.
-        m_midiOutBytes.clear();
+        for(auto& bytes : m_midiOutBytes) bytes.clear();
     }
 
     ScarcassBoard::~ScarcassBoard()
@@ -208,7 +208,7 @@ namespace emu88Lib
 
     void ScarcassBoard::addMidiEvent(const synthLib::SMidiEvent& event)
     {
-        if(!m_machine || event.port != 0)
+        if(!m_machine || event.port >= 4)
             return;
         PendingMidi pending;
         if(!event.sysex.empty())
@@ -221,6 +221,7 @@ namespace emu88Lib
             pending.bytes = {event.a, event.b, event.c};
             pending.bytes.resize(length);
         }
+        pending.port = event.port;
         if(!pending.bytes.empty())
             m_pendingMidi.emplace_back(std::move(pending));
     }
@@ -234,7 +235,7 @@ namespace emu88Lib
             auto& pending = m_pendingMidi.front();
             const auto count = std::min(pending.bytes.size() - pending.offset,
                                         static_cast<size_t>(SCEMU_MIDI_WRITE_MAX));
-            if(!count || !scemu_midi_write(m_machine, 0, pending.bytes.data() + pending.offset, count, 0))
+            if(!count || !scemu_midi_write(m_machine, pending.port, pending.bytes.data() + pending.offset, count, 0))
                 break;
             pending.offset += count;
             if(pending.offset == pending.bytes.size())
@@ -244,24 +245,37 @@ namespace emu88Lib
 
     void ScarcassBoard::midiOutThunk(const int port, const uint8_t* bytes, const size_t count, void* user)
     {
-        (void)port;
         if(user)
-            static_cast<ScarcassBoard*>(user)->midiOut(bytes, count);
+            static_cast<ScarcassBoard*>(user)->midiOut(port, bytes, count);
     }
 
-    void ScarcassBoard::midiOut(const uint8_t* bytes, const size_t count)
+    void ScarcassBoard::midiOut(const int port, const uint8_t* bytes, const size_t count)
     {
-        if(bytes && count)
-            m_midiOutBytes.insert(m_midiOutBytes.end(), bytes, bytes + count);
+        if(bytes && count && port >= 0 && static_cast<size_t>(port) < m_midiOutBytes.size())
+        {
+            auto& queue = m_midiOutBytes[static_cast<size_t>(port)];
+            queue.insert(queue.end(), bytes, bytes + count);
+        }
     }
 
     void ScarcassBoard::readMidiOut(std::vector<synthLib::SMidiEvent>& events)
     {
-        if(m_midiOutBytes.empty())
-            return;
-        m_midiOutParser.write(m_midiOutBytes);
-        m_midiOutBytes.clear();
-        m_midiOutParser.getEvents(events);
+        for(size_t port = 0; port < m_midiOutBytes.size(); ++port)
+        {
+            auto& bytes = m_midiOutBytes[port];
+            if(bytes.empty())
+                continue;
+            auto& parser = m_midiOutParsers[port];
+            parser.write(bytes);
+            bytes.clear();
+            std::vector<synthLib::SMidiEvent> decoded;
+            parser.getEvents(decoded);
+            for(auto& event : decoded)
+            {
+                event.port = static_cast<uint8_t>(port);
+                events.emplace_back(std::move(event));
+            }
+        }
     }
 
     void ScarcassBoard::transportDiscontinuity()

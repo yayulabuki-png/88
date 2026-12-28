@@ -176,7 +176,8 @@ if ($PlayerCMake -notmatch $AlreadyVst3Pattern) {
     if ($FormatMatches.Count -ne 1) {
         throw "Expected exactly one 'FORMATS Standalone' entry in $PlayerCMakeLists; found $($FormatMatches.Count)"
     }
-    $PlayerCMake = [regex]::Replace($PlayerCMake, $Vst3FormatPattern, '${1}Standalone VST3', 1)
+    $Vst3FormatRegex = [regex]::new($Vst3FormatPattern)
+    $PlayerCMake = $Vst3FormatRegex.Replace($PlayerCMake, '${1}Standalone VST3', 1)
     [System.IO.File]::WriteAllText($PlayerCMakeLists, $PlayerCMake, [System.Text.UTF8Encoding]::new($false))
 }
 Write-Host "88emuPlayer JUCE formats: Standalone VST3"

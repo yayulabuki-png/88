@@ -195,7 +195,7 @@
 +				first.displayOn = true;
 +			}
 +		}
-++		else if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
++		else if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
 -		if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
  		{
  			// The SC-880's 136 x 34 dot matrix; it has no character controller to hand over.

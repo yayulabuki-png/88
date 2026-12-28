@@ -70,9 +70,6 @@ namespace emu88Lib
             size_t offset = 0;
         };
 
-        void runSilent(uint32_t frames);
-        void tapButton(scemu_button_t button, uint32_t holdFrames, uint32_t gapFrames);
-        bool enterGmMode();
 
         static void midiOutThunk(int port, const uint8_t* bytes, size_t count, void* user);
         void midiOut(const uint8_t* bytes, size_t count);

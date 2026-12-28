@@ -141,11 +141,11 @@
  	constexpr uint64_t panelButtonsForDevice(const emu88Lib::DeviceModel _model, uint64_t _buttons)
  	{
 +		if(_model == emu88Lib::DeviceModel::Nu10b)
-+			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Jv1080PanelButton::Count)) - 1) & ~emu88Lib::g_jv1080GmLockedButtons;
++			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Jv1080PanelButton::Count)) - 1) & ~static_cast<uint64_t>(emu88Lib::g_jv1080GmLockedButtons);
 +		if(_model == emu88Lib::DeviceModel::Nu20b)
-+			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Jv2080PanelButton::Count)) - 1) & ~emu88Lib::g_jv2080GmLockedButtons;
++			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Jv2080PanelButton::Count)) - 1) & ~static_cast<uint64_t>(emu88Lib::g_jv2080GmLockedButtons);
 +		if(_model == emu88Lib::DeviceModel::Miig5)
-+			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Xv3080PanelButton::Count)) - 1) & ~emu88Lib::g_xv3080GmLockedButtons;
++			return _buttons & ((uint64_t{1} << static_cast<uint8_t>(emu88Lib::Xv3080PanelButton::Count)) - 1) & ~static_cast<uint64_t>(emu88Lib::g_xv3080GmLockedButtons);
  		if(_model == emu88Lib::DeviceModel::ProE)
  			return _buttons & g_proeButtonMask;
  		if(usesLaBoardButtons(_model))

@@ -338,12 +338,20 @@ namespace emu88Lib
 
     void ScarcassBoard::setButtons(const uint64_t buttons)
     {
+        // Enforce GM-only operation at the adapter boundary, not only in the player UI.
         switch(m_model)
         {
-        case DeviceModel::Nu10b: applyButtons(m_machine, m_buttons, buttons, g_jv1080Buttons); break;
-        case DeviceModel::Nu20b: applyButtons(m_machine, m_buttons, buttons, g_jv2080Buttons); break;
-        case DeviceModel::Miig5: applyButtons(m_machine, m_buttons, buttons, g_xv3080Buttons); break;
-        default: break;
+        case DeviceModel::Nu10b:
+            applyButtons(m_machine, m_buttons, buttons & ~g_jv1080GmLockedButtons, g_jv1080Buttons);
+            break;
+        case DeviceModel::Nu20b:
+            applyButtons(m_machine, m_buttons, buttons & ~g_jv2080GmLockedButtons, g_jv2080Buttons);
+            break;
+        case DeviceModel::Miig5:
+            applyButtons(m_machine, m_buttons, buttons & ~g_xv3080GmLockedButtons, g_xv3080Buttons);
+            break;
+        default:
+            break;
         }
     }
 

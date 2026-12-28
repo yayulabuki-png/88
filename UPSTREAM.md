@@ -30,7 +30,7 @@ git -C vendor/gearmulator diff --binary > patches/0001-short-description.patch
 
 ## GM-only JV/XV integration
 
-The 88emu integration uses the s-carcass JV-1080, JV-2080 and XV-3080 board implementations while preserving Gearmulator's existing GM-module classification and display labels. At startup the adapter performs the original firmware key sequence for each board, checks `scemu_mode()` for `SCEMU_MODE_GM`, and rejects the device if GM mode is not reached. The UI does not expose the models as full patch/performance/rhythm instruments.
+The 88emu integration uses the s-carcass JV-1080, JV-2080 and XV-3080 board implementations while preserving Gearmulator's existing GM-module classification and display labels. At startup the adapter performs the original firmware key sequence for each board, checks `scemu_mode()` for `SCEMU_MODE_GM`, and rejects the device if GM mode is not reached. The player now displays each model's native panel artwork, LCD, LEDs and VALUE dial. Mode-switch and non-GM bank selectors are disabled in the UI and filtered again at the adapter boundary.
 
 ## Build cache
 

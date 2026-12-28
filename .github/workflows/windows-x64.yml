@@ -73,7 +73,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor/gearmulator/build-88emu-win64-ninja
-          key: 88emu-win64-ninja-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-${{ hashFiles('patches/**/*.patch', 'patches-scarcass/**/*.patch', 'scripts/**/*.ps1', 'src/scarcass/**', '.github/workflows/windows-x64.yml') }}
+          key: 88emu-win64-ninja-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-${{ hashFiles('patches/**/*.patch', 'patches-scarcass/**/*.patch', 'scripts/**/*.ps1', 'src/scarcass/**', 'assets/88emu/**', '.github/workflows/windows-x64.yml') }}
           restore-keys: |
             88emu-win64-ninja-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-
 

@@ -8,9 +8,6 @@
  	class Mv30;
  	class ProE;
  
-@@ -64,1 +62,2 @@
- 				std::vector<uint8_t> mono;
-+				std::vector<uint8_t> rgba; // Native s-carcass glass, row-major RGBA.
 @@ -168,9 +167,7 @@
  		std::unique_ptr<LaBoard> m_la;
  		std::unique_ptr<Cm64> m_cm64;
@@ -189,7 +186,7 @@
 +		{
 +			next.leds = m_scarcass->leds();
 +			int width = 0, height = 0;
-+			if(m_scarcass->renderGlass(first.rgba, width, height))
++			if(m_scarcass->renderGlass(first.mono, width, height))
 +			{
 +				first.type = DisplaySnapshot::Type::Graphic;
 +				first.width = static_cast<uint16_t>(width);

@@ -1,18 +1,12 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
 --- a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
 +++ b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
-@@ -123,9 +123,14 @@
- # README explains how to allow the quarantined app and CLI in System Settings.
+@@ -124,1 +124,9 @@
  set(playerProductName "88emuPlayer")
 +if(MSVC AND TARGET 88emuplayer_VST3)
 +	get_target_property(vst3OutputFolder 88emuplayer_VST3 ARCHIVE_OUTPUT_DIRECTORY)
-+	install(DIRECTORY "${vst3OutputFolder}/${playerProductName}.vst3" DESTINATION .
-+		COMPONENT ${playerProductName}-VST3 FILES_MATCHING PATTERN "*.vst3" PATTERN "*.json")
++	install(DIRECTORY "${vst3OutputFolder}/${playerProductName}.vst3" DESTINATION . COMPONENT ${playerProductName}-VST3 FILES_MATCHING PATTERN "*.vst3" PATTERN "*.json")
++	install(FILES "${CMAKE_SOURCE_DIR}/LICENSE.md" DESTINATION . COMPONENT ${playerProductName}-VST3)
++	install(FILES "${CMAKE_SOURCE_DIR}/doc/readme/88emuPlayer.md" DESTINATION . RENAME README.md COMPONENT ${playerProductName}-VST3)
++	install(FILES "${CMAKE_SOURCE_DIR}/doc/changelog_split/changelog_${playerProductName}.txt" DESTINATION . COMPONENT ${playerProductName}-VST3 OPTIONAL)
 +endif()
- if(APPLE)
- 	install(TARGETS 88emuplayer_Standalone DESTINATION . COMPONENT ${playerProductName}-Standalone)
- elseif(MSVC)
- 	install(TARGETS 88emuplayer_Standalone RUNTIME DESTINATION . COMPONENT ${playerProductName}-Standalone)
- else()
- 	install(TARGETS 88emuplayer_Standalone RUNTIME DESTINATION bin/ COMPONENT ${playerProductName}-Standalone)
- endif()

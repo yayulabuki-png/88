@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "88lib/deviceModel.h"
-#include "88lib/rom/romInventory.h"
+#include "88lib/rom/romloader.h"
 #include "scemu/scemu.h"
 #include "synthLib/midiBufferParser.h"
 #include "synthLib/midiTypes.h"
@@ -26,7 +26,7 @@ namespace emu88Lib
         ScarcassBoard(const ScarcassBoard&) = delete;
         ScarcassBoard& operator=(const ScarcassBoard&) = delete;
 
-        bool isValid() const { return m_machine != nullptr; }
+        bool isValid() const { return m_machine != nullptr && m_error.empty(); }
         const std::string& error() const { return m_error; }
         uint32_t sampleRate() const;
         uint64_t cpuClockHz() const;

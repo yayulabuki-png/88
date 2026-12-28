@@ -1,7 +1,7 @@
 diff --git a/source/framework/juce/jucePlayerLib/midiInputRouting.h b/source/framework/juce/jucePlayerLib/midiInputRouting.h
 --- a/source/framework/juce/jucePlayerLib/midiInputRouting.h
 +++ b/source/framework/juce/jucePlayerLib/midiInputRouting.h
-@@ -77,3 +77,20 @@
+@@ -77,3 +77,21 @@
      }
  
 +    // A DAW exposes one MIDI stream to this instrument. Mirror it to every logical part port,
@@ -21,7 +21,7 @@ diff --git a/source/framework/juce/jucePlayerLib/midiInputRouting.h b/source/fra
 +            }
 +        });
 +    }
- 
++
  } // namespace jucePlayer
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp

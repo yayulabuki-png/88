@@ -138,6 +138,28 @@ Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
     "--parallel", "4"
 ) -Description "Build 88emuPlayer Standalone, VST3 and 88emu Headless CLAP"
 
+# Compile and execute the focused 88emu hardware/MIDI regression test. The regular
+# release build keeps BUILD_TESTING=OFF so unrelated test executables are not built.
+Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
+    "-S", $UpstreamPath,
+    "-B", $BuildPath,
+    "-DBUILD_TESTING=ON"
+) -Description "Configure 88emu regression tests"
+
+Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
+    "--build", $BuildPath,
+    "--config", "Release",
+    "--target", "hardwareDevice_test",
+    "--parallel", "4"
+) -Description "Build 88emu hardware and MIDI regression test"
+
+Invoke-CheckedCommand -FilePath "ctest" -ArgumentList @(
+    "--test-dir", $BuildPath,
+    "-C", "Release",
+    "-R", "^hardwareDevice$",
+    "--output-on-failure"
+) -Description "Run 88emu hardware and MIDI regression test"
+
 Push-Location $BuildPath
 try {
     Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(

@@ -4,6 +4,8 @@ Windows x64 development workspace for extending **88emu** from [dsp56300/gearmul
 
 This repository keeps our changes as small, reviewable patches instead of copying only the 88emu directory. Gearmulator's 88emu depends on shared emulation, hardware and JUCE code plus Git submodules, so CI checks out the complete upstream tree before applying our patches.
 
+The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data.
+
 ## Current target
 
 - OS / architecture: Windows 10/11 x64

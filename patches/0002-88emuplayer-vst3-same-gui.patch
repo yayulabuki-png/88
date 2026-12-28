@@ -32,7 +32,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/sour
 diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
-@@ -100,6 +100,8 @@
+@@ -100,8 +100,10 @@
  				<div class="hardwareSettingsPageHeader">
  					<h1>Audio</h1>
  				</div>
@@ -41,14 +41,14 @@ diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/s
  				<div class="hardwareSettingsSectionLabel">Audio device</div>
  				<div class="hardwareFormGrid">
  					<div class="hardwareField"><label>Driver</label><combo id="audioDeviceType" popup="window"/></div>
-@@ -124,6 +126,7 @@
- 				<div class="hardwareFormGrid hardwareFormList">
- 					<div class="hardwareField"><label>Analog Output Emulation</label><combo id="analogOutputMode" popup="window"/></div>
- 				</div>
-+				</div>
- 			</div>
  
  			<div id="pageSettingsMidi" class="hardwareSettingsPage" style="display: none;">
+@@ -113,4 +115,5 @@
+ 				<div id="audioControlPanelRow" class="hardwareInlineChoices" style="display: none;">
+ 					<button id="btAudioControlPanel" class="button">Driver Control Panel...</button>
+ 				</div>
++				</div>
+ 				<div id="btOutputLimiter" class="hardwareChoice hardwareWideChoice"><button id="button" class="settings-checkbox"/><label>Apply limiter to output</label></div>
 @@ -131,5 +134,7 @@
  					<h1>MIDI</h1>
  				</div>

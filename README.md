@@ -17,6 +17,21 @@ The upstream project uses C++20 and supports 64-bit x86. 88emu covers Roland MT-
 
 The VST3 is built from the same JUCE plugin target as the Standalone player, so its main hardware GUI, skins, part editor and engine are shared. In a DAW, audio device settings and physical MIDI input selection are host-managed: choose the MIDI input on the DAW track and route it to 88emuPlayer. The Standalone application retains its built-in MIDI device selector.
 
+## Install the VST3 on Windows
+
+1. Extract the VST3 ZIP package.
+2. Copy the complete `88emuPlayer.vst3` folder into `%CommonProgramFiles%\VST3` (normally `C:\Program Files\Common Files\VST3`). Keep the `.vst3` folder and its `Contents` directory intact.
+3. Restart your DAW or run its VST3 plug-in rescan, then add **88emuPlayer** as an instrument.
+4. Select the desired MIDI input on the DAW track and route/monitor it into the instrument. Connect the track's audio output to your DAW mixer as usual.
+
+The Standalone player's **Settings → MIDI** page includes a primary MIDI input selector for all supported part groups, plus the per-group routing controls for additional inputs. In VST3 mode, physical MIDI input and audio-device selection belong to the DAW; the plug-in settings page explains this rather than trying to open a second audio or MIDI device.
+
+## VST3 project state
+
+The VST3 saves its emulated instrument state with the DAW project. The saved state includes the selected model, global synthesizer/device state, output gain, limiter, resampler, analog output mode, reverse-channel option, boot options, and PCM/style card image paths and selected style-card index.
+
+ROM images and card files are not included in the ZIP or embedded in the project state. On the machine that opens a project, install the ROM set required by the saved model. Card image paths are absolute paths: keep the same files at those paths or select them again after opening the project. A saved model that is unavailable because its ROMs are missing is not restored.
+
 ## Build with GitHub Actions
 
 The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, restores a cached Release x64 build and uploads Standalone, VST3 and Headless CLAP ZIP packages. Test targets are disabled during this simple GUI-feature iteration.

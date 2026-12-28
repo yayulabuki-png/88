@@ -16,22 +16,24 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
-@@ -8,5 +8,9 @@
+@@ -8,5 +8,10 @@
  #include "88lib/rom/romloader.h"
  
 +#include <exception>
 +#include <cmath>
++#include <stdexcept>
 +
 +#include "baseLib/binarystream.h"
  #include "baseLib/filesystem.h"
  #include "baseLib/md5.h"
  
-@@ -605,6 +609,126 @@
+@@ -605,6 +609,153 @@
  		m_config = &_config;
  	}
  
 +	void Processor::getStateInformation(juce::MemoryBlock& _destination)
 +	{
++		const juce::ScopedLock callbackLock(getCallbackLock());
 +		baseLib::BinaryStream stream;
 +		{
 +			baseLib::ChunkWriter chunk(stream, "88ST", 1);
@@ -82,11 +84,33 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronald
 +				const auto savedReverseChannels = state.read<uint8_t>() != 0;
 +				const auto savedFactoryReset = state.read<uint8_t>() != 0;
 +				const auto savedFastBoot = state.read<uint8_t>() != 0;
-+				const auto savedPcmCard = state.readString();
-+				const auto savedStyleCard = state.readString();
++				auto readBoundedString = [&state]()
++				{
++					constexpr uint32_t maximumPathBytes = 1024u * 1024u;
++					const auto length = state.read<uint32_t>();
++					if(length > maximumPathBytes)
++						throw std::range_error("state path is too long");
++					std::string value(length, '\0');
++					const auto start = state.getReadPos();
++					if(length)
++						state.read(reinterpret_cast<uint8_t*>(value.data()), length);
++					if(state.getReadPos() != start + length)
++						throw std::range_error("truncated state path");
++					return value;
++				};
++				const auto savedPcmCard = readBoundedString();
++				const auto savedStyleCard = readBoundedString();
 +				const auto savedStyleIndex = state.read<uint32_t>();
-+				std::vector<uint8_t> deviceState;
-+				state.read(deviceState);
++				constexpr uint32_t maximumDeviceStateSize = 64u * 1024u * 1024u;
++				const auto deviceStateSize = state.read<uint32_t>();
++				if(deviceStateSize > maximumDeviceStateSize)
++					throw std::range_error("device state is too large");
++				std::vector<uint8_t> deviceState(deviceStateSize);
++				const auto deviceStateStart = state.getReadPos();
++				if(deviceStateSize)
++					state.read(deviceState.data(), deviceStateSize);
++				if(state.getReadPos() != deviceStateStart + deviceStateSize || !state.endOfStream())
++					throw std::range_error("truncated or trailing device state data");
 +
 +				const auto model = static_cast<emu88Lib::DeviceModel>(savedModel);
 +				if(!emu88Lib::isDeviceModelValue(static_cast<uint32_t>(savedModel)) ||
@@ -137,8 +161,12 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronald
 +						return;
 +				}
 +
-+				if(m_engine && !deviceState.empty())
-+					(void)m_engine->setState(deviceState);
++				if(!deviceState.empty())
++				{
++					const juce::ScopedLock lock(getCallbackLock());
++					if(m_engine)
++						(void)m_engine->setState(deviceState);
++				}
 +			});
 +
 +			if(!reader.tryRead() || reader.numRead() == 0)

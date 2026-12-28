@@ -167,7 +167,47 @@ try {
         $_ -match '(^|/)88emuPlayer\.vst3/Contents/x86_64-win/88emuPlayer\.vst3$'
     })
     $LicenseEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)LICENSE\.md$' })
-    $ReadmeEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)README\.md$' })
+    $ReadmeEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)README\.md
+
+    if ($Vst3BinaryEntries.Count -eq 0) {
+        throw "The VST3 ZIP is missing Contents/x86_64-win/88emuPlayer.vst3"
+    }
+    if ($ModuleInfoEntries.Count -eq 0) {
+        throw "The VST3 ZIP is missing Contents/Resources/moduleinfo.json"
+    }
+    if ($LicenseEntries.Count -eq 0 -or $ReadmeEntries.Count -eq 0) {
+        throw "The VST3 ZIP must include LICENSE.md and README.md"
+    }
+}
+finally {
+    $Vst3Archive.Dispose()
+}
+
+Write-Host "VST3 package contents validated: $($Vst3Packages[0].FullName)"
+
+Write-Host ""
+Write-Host "=== Generated packages ==="
+$Packages | ForEach-Object { Write-Host $_.FullName }
+ })
+    $ModuleInfoEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)88emuPlayer\.vst3/Contents/Resources/moduleinfo\.json
+
+    if ($Vst3BinaryEntries.Count -eq 0) {
+        throw "The VST3 ZIP is missing Contents/x86_64-win/88emuPlayer.vst3"
+    }
+    if ($LicenseEntries.Count -eq 0 -or $ReadmeEntries.Count -eq 0) {
+        throw "The VST3 ZIP must include LICENSE.md and README.md"
+    }
+}
+finally {
+    $Vst3Archive.Dispose()
+}
+
+Write-Host "VST3 package contents validated: $($Vst3Packages[0].FullName)"
+
+Write-Host ""
+Write-Host "=== Generated packages ==="
+$Packages | ForEach-Object { Write-Host $_.FullName }
+ })
 
     if ($Vst3BinaryEntries.Count -eq 0) {
         throw "The VST3 ZIP is missing Contents/x86_64-win/88emuPlayer.vst3"

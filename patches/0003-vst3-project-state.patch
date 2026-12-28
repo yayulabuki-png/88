@@ -1,7 +1,7 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
-@@ -66,9 +66,9 @@
+@@ -65,9 +65,9 @@
  		int getCurrentProgram() override { return 0; }
  		void setCurrentProgram(int) override {}
  		const juce::String getProgramName(int) override { return {}; }

@@ -236,6 +236,6 @@
 +target_link_libraries(88lib PUBLIC scarcass_three_models)
 --- a/source/ronaldo/88emu/88lib/hardwareDevice.h
 +++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
-@@ -62,1 +62,2 @@
+@@ -64,1 +62,2 @@
  				std::vector<uint8_t> mono;
 +				std::vector<uint8_t> rgba; // Native s-carcass glass, row-major RGBA.

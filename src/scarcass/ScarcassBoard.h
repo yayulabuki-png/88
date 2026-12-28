@@ -16,7 +16,7 @@
 
 namespace emu88Lib
 {
-    // These three s-carcass boards are initialized in their firmware GM mode only.
+    // Full native JV-1080 / JV-2080 / XV-3080 emulation, including their LCD glass.
     class ScarcassBoard
     {
     public:
@@ -46,6 +46,7 @@ namespace emu88Lib
         void lcdText(char line1[41], char line2[41]) const;
         bool bitmap(std::vector<uint8_t>& pixels, int& width, int& height);
         uint32_t bitmapGeneration() const;
+        bool renderGlass(bool blink, std::vector<uint8_t>& rgba, int& width, int& height);
 
         size_t stateSize() const;
         size_t saveState(void* buffer, size_t size) const;

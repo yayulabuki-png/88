@@ -30,24 +30,40 @@
          // MIDI page dims the part groups it lacks.
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorBindings.h
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorBindings.h
-@@ -424 +424 @@
--    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint32_t{0}) == 0,
-+    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint64_t{0}) == 0,
-@@ -426 +426 @@
--    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint32_t{0}) == g_mt32ButtonMask &&
-+    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint64_t{0}) == g_mt32ButtonMask &&
-@@ -427 +427 @@
--                  panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint32_t{0}) == g_mt32ButtonMask &&
-+                  panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint64_t{0}) == g_mt32ButtonMask &&
-@@ -428 +428 @@
--                  panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint32_t{0}) == g_mt32ButtonMask,
-+                  panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint64_t{0}) == g_mt32ButtonMask,
-@@ -436 +436 @@
--        return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint32_t{0}) != 0;
-+        return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint64_t{0}) != 0;
-@@ -455 +455 @@
--    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint32_t{0}) == g_sc880ButtonMask,
-+    static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint64_t{0}) == g_sc880ButtonMask,
+@@ -424,14 +424,14 @@
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint32_t{0}) == 0,
+-	              "the CM-32P has no switches to press");
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint32_t{0}) == g_mt32ButtonMask &&
+-	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint32_t{0}) == g_mt32ButtonMask &&
+-	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint32_t{0}) == g_mt32ButtonMask,
+-	              "the LA boards share the MT-32's switch matrix");
+-	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
+-
+-	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
+-	// the board reads comes from the keyboard.
+-	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
+-	{
+-		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint32_t{0}) != 0;
+-	}
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Cm32p, ~uint64_t{0}) == 0,
++	              "the CM-32P has no switches to press");
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Mt32Old, ~uint64_t{0}) == g_mt32ButtonMask &&
++	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm32l, ~uint64_t{0}) == g_mt32ButtonMask &&
++	              panelButtonsForDevice(emu88Lib::DeviceModel::Cm64, ~uint64_t{0}) == g_mt32ButtonMask,
++	              "the LA boards share the MT-32's switch matrix");
++	static_assert(g_mt32ButtonMask == 0x1f1f, "two groups of five, in the matrix positions the firmware scans");
++
++	// The boards whose artwork shows no switches: the skin's faces are hidden and whatever
++	// the board reads comes from the keyboard.
++	constexpr bool panelArtworkHasSwitches(const emu88Lib::DeviceModel _model)
++	{
++		return !usesLaBoardButtons(_model) && panelButtonsForDevice(_model, ~uint64_t{0}) != 0;
++	}
+@@ -455,2 +455,2 @@
+-	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint32_t{0}) == g_sc880ButtonMask,
+-	              "the SC-880's switches are at the positions its firmware names");
++	static_assert(panelButtonsForDevice(emu88Lib::DeviceModel::Sc880, ~uint64_t{0}) == g_sc880ButtonMask,
++	              "the SC-880's switches are at the positions its firmware names");
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
 @@ -37,5 +37,6 @@
@@ -124,8 +140,8 @@
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
 @@ -27,1 +27,1 @@
--        <button id="btDeviceSelect" class="hit deviceSelect" title="Select device"/>
-+        <button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
+-		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device"/>
++		<button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 @@ -494,23 +494,25 @@
@@ -165,6 +181,8 @@
  .scarcassMidiLed.on { background-color: #4cff5c; box-shadow: 0dp 0dp 2dp #4cff5c; }
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
-@@ -124,1 +124,1 @@
+@@ -124,3 +124,3 @@
 -.deviceSelect { left: 25dp; top: 160dp; width: 120dp; height: 24dp; }
+ .deviceSelect:hover { box-shadow: none; }
+ .modelCm .deviceSelect { width: 131dp; }	/* the longer CMEmu32P name ends at 152dp */
 +.deviceSelect { left: 25dp; top: 160dp; width: 120dp; height: 24dp; color: transparent; }

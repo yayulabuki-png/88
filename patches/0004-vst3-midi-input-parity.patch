@@ -1,0 +1,74 @@
+diff --git a/source/framework/juce/jucePlayerLib/midiInputRouting.h b/source/framework/juce/jucePlayerLib/midiInputRouting.h
+--- a/source/framework/juce/jucePlayerLib/midiInputRouting.h
++++ b/source/framework/juce/jucePlayerLib/midiInputRouting.h
+@@ -77,3 +77,17 @@
+     }
+ 
++    // A DAW exposes one MIDI stream to this instrument. Mirror it to every logical part port,
++    // matching the Standalone player's default primary-input routing.
++    template <typename Deliver> void forEachMidiEventOnAllPorts(const juce::MidiBuffer& _midi,
++                                                                uint8_t _portCount,
++                                                                synthLib::MidiEventSource _source,
++                                                                Deliver&& deliver)
++    {
++        forEachMidiEvent(_midi, 0, _source, [&](synthLib::SMidiEvent event)
++        {
++            for (uint8_t port = 0; port < _portCount; ++port)
++            {
++                auto portEvent = event;
++                portEvent.port = port;
++                deliver(std::move(portEvent));
++            }
++        });
++    }
+ 
+ } // namespace jucePlayer
+diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
+--- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
++++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
+@@ -626,6 +626,15 @@
+ 	void Processor::addMidiBuffer(const juce::MidiBuffer& _midi, const uint8_t _port, const synthLib::MidiEventSource _source)
+ 	{
++		// The VST3 receives one host MIDI stream, while Standalone's default physical input
++		// is routed to every supported part group. Keep that same multitimbral behavior.
++		if(_source == synthLib::MidiEventSource::Host)
++		{
++			jucePlayer::forEachMidiEventOnAllPorts(_midi, midiPortCount(), _source,
++				[this](synthLib::SMidiEvent event) { deliverMidi(event); });
++			return;
++		}
+ 		jucePlayer::forEachMidiEvent(_midi, _port, _source,
+ 			[this](synthLib::SMidiEvent event) { deliverMidi(event); });
+ 	}
+diff --git a/source/ronaldo/88emu/88lib/tests/hardwareDevice_test.cpp b/source/ronaldo/88emu/88lib/tests/hardwareDevice_test.cpp
+--- a/source/ronaldo/88emu/88lib/tests/hardwareDevice_test.cpp
++++ b/source/ronaldo/88emu/88lib/tests/hardwareDevice_test.cpp
+@@ -277,3 +277,28 @@
+ #ifdef TEST_JUCE_INPUT
++    // A DAW's single MIDI stream must reach every supported logical part port.
++    juce::MidiBuffer hostInput;
++    hostInput.addEvent(juce::MidiMessage::noteOn(1, 60, uint8_t{100}), 32);
++    hostInput.addEvent(juce::MidiMessage::controllerEvent(1, 7, 100), 96);
++    std::vector<SMidiEvent> hostEvents;
++    jucePlayer::forEachMidiEventOnAllPorts(hostInput, 4, MidiEventSource::Host,
++        [&](SMidiEvent event) { hostEvents.push_back(std::move(event)); });
++    CHECK_EQ(hostEvents.size(), 8u);
++    if(hostEvents.size() == 8)
++    {
++        for(uint8_t port = 0; port < 4; ++port)
++        {
++            const auto& note = hostEvents[port];
++            const auto& controller = hostEvents[4u + port];
++            CHECK_EQ(note.port, port);
++            CHECK_EQ(note.offset, 32u);
++            CHECK_EQ(note.a & 0xf0, 0x90);
++            CHECK_EQ(note.b, 60);
++            CHECK_EQ(controller.port, port);
++            CHECK_EQ(controller.offset, 96u);
++            CHECK_EQ(controller.a & 0xf0, 0xb0);
++            CHECK_EQ(controller.b, 7);
++            CHECK_EQ(controller.c, 100);
++        }
++    }
+ 	// Live input is queued before the file player's discontinuity in the same block.
+ 	const auto notesAfterStop = [&](MidiEventSource source)

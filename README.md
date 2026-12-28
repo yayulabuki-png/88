@@ -15,7 +15,7 @@ This repository keeps our changes as small, reviewable patches instead of copyin
 
 The upstream project uses C++20 and supports 64-bit x86. 88emu covers Roland MT-32/CM devices and the Sound Canvas family.
 
-The VST3 is built from the same JUCE plugin target as the Standalone player, so its main hardware GUI, skins, part editor and engine are shared. In a DAW, audio device settings and physical MIDI input selection are host-managed: choose the MIDI input on the DAW track and route it to 88emuPlayer. The Standalone application retains its built-in MIDI device selector.
+The VST3 is built from the same JUCE plugin target as the Standalone player, so its main hardware GUI, skins, part editor and engine are shared. In a DAW, audio device settings and physical MIDI input selection are host-managed: choose the MIDI input on the DAW track and route it to 88emuPlayer. The Standalone application retains its built-in MIDI device selector. For MIDI, the DAW's single incoming stream is mirrored to every logical part port supported by the selected model, matching the Standalone player's default primary-input routing; event sample positions, controllers, program changes and SysEx are retained. Standalone still offers additional per-group routing controls.
 
 ## Install the VST3 on Windows
 

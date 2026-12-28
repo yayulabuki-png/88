@@ -57,7 +57,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/s
  			</div>
  
  			<div id="pageSettingsMidi" class="hardwareSettingsPage" style="display: none;">
-@@ -130,5 +133,7 @@
+@@ -131,5 +134,7 @@
  					<h1>MIDI</h1>
  				</div>
 +				<div id="midiHostManaged" class="hardwareMidiNote" style="display: none;">MIDI input is supplied by the DAW host. Select a physical input in the DAW and route it to this instrument track. Standalone keeps its built-in MIDI device selector.</div>
@@ -65,7 +65,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/s
  				<div class="hardwareMidiRow">
  					<div class="hardwareField hardwareMidiOutput"><label>Output</label><combo id="midiOutputDevice" popup="window"/></div>
  					<div id="btPortMidi" class="hardwareChoice hardwarePortMidi"><button id="button" class="settings-checkbox"/><label>Enable Virtual Port</label></div>
-@@ -149,5 +158,6 @@
+@@ -153,5 +158,6 @@
  				</div>
  				<div id="portMidiUnsupported" class="hardwareMidiNote" style="display: none;">Virtual MIDI ports are not supported on Windows. To connect other applications, install a loopback driver such as loopMIDI and enable its port above.</div>
 +				</div>

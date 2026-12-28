@@ -115,6 +115,8 @@ $ConfigureArguments = @(
     "-B", $BuildPath,
     "-G", "Ninja",
     "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
+        "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded",
 
     "-DBUILD_TESTING=OFF",
     "-DSCARCASS_PROJECT_ROOT=$ProjectRoot",
@@ -154,9 +156,7 @@ if ($Sccache) {
     Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--start-server") -Description "Start compiler cache server"
     $ConfigureArguments += @(
         "-DCMAKE_C_COMPILER_LAUNCHER=sccache",
-        "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache",
-        "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
-        "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"
+        "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache"
     )
 } else {
     Write-Warning "sccache was not found; using the CMake build-directory cache only."

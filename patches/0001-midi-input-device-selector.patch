@@ -1,0 +1,78 @@
+diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
+--- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
++++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
+@@
+             auto midiInputs = juce::MidiInput::getAvailableDevices();
+             for (int i = midiInputs.size(); --i >= 0;)
+                 if (jucePlayer::PortMidiBridge::isOwnVirtualPortName(midiInputs[i].name))
+                     midiInputs.remove(i);
++
++            // A quick, persistent choice for the primary live MIDI input. The
++            // per-device group controls below remain available for more detailed
++            // routing or additional inputs.
++            const auto configuredPrimary = m_processor.config().getValue("guiMidiInputDevice");
++            juce::String primaryIdentifier = configuredPrimary;
++            std::vector<Rml::String> inputLabels{"<none>"};
++            int selectedInput = 0;
++            for (int i = 0; i < midiInputs.size(); ++i)
++            {
++                inputLabels.push_back(midiInputs[i].name.toStdString());
++                if (midiInputs[i].identifier == configuredPrimary)
++                    selectedInput = i + 1;
++            }
++            // Adopt an already-active input when upgrading an older config
++            // that predates the primary-device preference.
++            if (selectedInput == 0 && configuredPrimary.isEmpty() && m_processor.midiInputRouting())
++                for (int i = 0; i < midiInputs.size(); ++i)
++                    if (m_processor.midiInputRouting()->groups(midiInputs[i].identifier) != 0)
++                    {
++                        selectedInput = i + 1;
++                        primaryIdentifier = midiInputs[i].identifier;
++                        break;
++                    }
++
++            if (auto* inputCombo = combo("midiInputDevice"))
++            {
++                initialiseCombo(inputCombo, inputLabels, selectedInput);
++                juceRmlUi::EventListener::Add(
++                    inputCombo, Rml::EventId::Change,
++                    [this, inputCombo, midiInputs, primaryIdentifier](Rml::Event&) mutable
++                    {
++                        auto* routing = m_processor.midiInputRouting();
++                        if (!routing)
++                            return;
++                        const auto selected = inputCombo->getSelectedIndex();
++                        if (selected < 0 || selected > midiInputs.size())
++                            return;
++
++                        if (selected == 0)
++                        {
++                            // Turning the selector off closes only its primary
++                            // input; any separately configured group routes stay intact.
++                            for (const auto& device : midiInputs)
++                                if (device.identifier == primaryIdentifier)
++                                {
++                                    routing->setGroups(device, 0);
++                                    break;
++                                }
++                            primaryIdentifier.clear();
++                        }
++                        else
++                        {
++                            const auto& device = midiInputs[selected - 1];
++                            const auto groupCount =
++                                std::clamp<int>(emu88Lib::getDeviceProfile(m_processor.deviceModel()).groupCount, 1, 4);
++                            const auto groups = static_cast<uint8_t>((1u << groupCount) - 1u);
++                            routing->setGroups(device, groups);
++                            primaryIdentifier = device.identifier;
++                        }
++
++                        m_processor.config().setValue("guiMidiInputDevice", primaryIdentifier);
++                        m_processor.config().saveIfNeeded();
++                        reopenSettings("pageSettingsMidi", "btSettingsMidi");
++                    });
++            }
++
+             if (auto* empty = m_settingsRoot->GetElementById("midiInputEmpty"))
+                 juceRmlUi::helper::setVisible(empty, midiInputs.isEmpty());
+*** End Patch

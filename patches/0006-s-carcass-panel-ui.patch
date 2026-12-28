@@ -171,6 +171,10 @@
 +		for(const auto& binding : g_jv1080Buttons) wireButton(binding);
 +		for(const auto& binding : g_jv2080Buttons) wireButton(binding);
 +		for(const auto& binding : g_xv3080Buttons) wireButton(binding);
++		for(const auto* id : {"btJv1080Power", "btJv2080Power", "btXv3080Power"})
++			if(auto* element = document->GetElementById(id))
++				juceRmlUi::EventListener::Add(element, Rml::EventId::Click,
++					[this](Rml::Event&) { togglePower(); });
  		// The MV-30's faces hold their switch while the button is down, past the 32 the other panels have
  		for(const auto& binding : g_mv30Buttons)
  		{

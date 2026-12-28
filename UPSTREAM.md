@@ -14,19 +14,28 @@ The 88emu build also depends on common Gearmulator code and recursively checked-
 
 ## How local changes are carried
 
-Keep project-specific source changes as ordered patch files under `patches/`:
+Keep Gearmulator changes as ordered patch files under `patches/`, and MSVC-only source compatibility changes for the pinned s-carcass submodule under `patches-scarcass/`:
 
 - `0001-short-description.patch`
 - `0002-another-change.patch`
 
-The Windows workflow applies them in filename order. Patches are intentionally applied to a clean, pinned upstream checkout. When the pinned upstream revision changes, review and rebase each patch before updating the revision in `.github/workflows/windows-x64.yml` and `README.md`.
+The Windows workflow applies both patch sets in filename order. Gearmulator patches are applied to a clean checkout of the pinned Gearmulator commit; s-carcass compatibility patches are applied only to the checked-out `vendor/s-carcass` submodule working tree immediately before configuration. The submodule commit itself is not rewritten. When either upstream pin changes, review and rebase only the corresponding patch set before updating `.gitmodules`, the recorded submodule gitlink, `.github/workflows/windows-x64.yml` and `README.md`.
 
-To export a local change:
+To export a Gearmulator change:
 
 ```powershell
 git -C vendor/gearmulator add -N path/to/new-file
 git -C vendor/gearmulator diff --binary > patches/0001-short-description.patch
 ```
+
+## Build cache
+
+The hosted workflow uses two independent cache layers:
+
+1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64`, preserving the CMake generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, panel assets, scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
+2. `mozilla-actions/sccache-action` provides the shared compiler cache. CMake uses `sccache` as the C and C++ compiler launcher, with embedded MSVC debug information for cache-compatible object compilation. `SCCACHE_GHA_ENABLED=true` stores cache entries in GitHub Actions cache; each run reports hit/miss statistics.
+
+The two layers are intentionally separate: CMake still decides which translation units need rebuilding, while sccache reuses a matching compilation result even when the CMake build directory is regenerated or restored from a nearby key. Local builds use sccache automatically when installed; otherwise they fall back to ordinary CMake incremental builds.
 
 ## Licensing and redistribution
 

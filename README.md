@@ -4,7 +4,7 @@ Windows x64 development workspace for extending **88emu** from [dsp56300/gearmul
 
 This repository keeps our changes as small, reviewable patches instead of copying only the 88emu directory. Gearmulator's 88emu depends on shared emulation, hardware and JUCE code plus Git submodules, so CI checks out the complete upstream tree before applying our patches.
 
-The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data.
+The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data. The s-carcass engine sources are integrated for JV-1080, JV-2080 and XV-3080 only; other s-carcass boards are deliberately not registered in 88emu.
 
 ## Current target
 
@@ -36,13 +36,13 @@ ROM images and card files are not included in the ZIP or embedded in the project
 
 ## Build with GitHub Actions
 
-The `Windows x64 88emu` workflow checks out the pinned upstream revision (including recursive submodules), applies patches in `patches/*.patch`, restores a cached Release x64 build and uploads Standalone, VST3 and Headless CLAP ZIP packages. Test targets are disabled during this simple GUI-feature iteration.
+The `Windows x64 88emu` workflow checks out the pinned Gearmulator and s-carcass revisions (including recursive submodules), applies the ordered Gearmulator and s-carcass compatibility patches, restores the Release x64 CMake build directory, and enables the shared MSVC compiler cache with `sccache`. It builds Standalone, VST3 and Headless CLAP, then builds and runs only the focused `hardwareDevice` regression test before uploading the ZIP packages.
 
 Run it from the repository's **Actions** tab with **Run workflow**, or push a change to `main` or a `dev/**` branch.
 
 ## Build locally on Windows x64
 
-Install Git, CMake, Visual Studio 2022 with the Desktop development with C++ workload, and PowerShell 7.
+Install Git, a current CMake release (3.25 or later recommended for MSVC compiler-cache debug information), Visual Studio 2022 with the Desktop development with C++ workload, and PowerShell 7. Install `sccache` as well to reuse compiler outputs locally; on Windows it can be installed with `winget install Mozilla.sccache`.
 
 From this repository's root:
 
@@ -55,7 +55,7 @@ pwsh ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
 pwsh ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator
 ```
 
-The CMake build directory is cached between runs for incremental recompilation. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`, including `TheUsualSuspects-88emuPlayer-VST3-2.2.33-win64.zip`.
+The CMake build directory is cached between runs so CMake/Ninja or MSBuild can reuse configured targets and unchanged object files. On GitHub Actions, `sccache` also stores MSVC C/C++ compilation results in the Actions cache, so a source change recompiles only affected translation units while matching compiler inputs reuse prior outputs. The workflow prints `sccache --show-stats` after each run. Locally, `build-windows-x64.ps1` automatically enables `sccache` when it is on `PATH` and safely falls back to the build-directory cache otherwise. ZIP packages are produced under `vendor/gearmulator/build-88emu-win64`, including `TheUsualSuspects-88emuPlayer-VST3-2.2.33-win64.zip`.
 
 ## Adding a feature
 
@@ -77,11 +77,11 @@ Firmware images are not downloaded or included by this build. The emulator needs
 
 Gearmulator is licensed under **GNU GPL v3**. Any distributed derivative work that includes or modifies Gearmulator code must comply with that license, preserve applicable copyright and license notices, and provide the corresponding source under GPL-compatible terms. Check the licenses of all upstream submodules and any assets separately before redistribution. See [UPSTREAM.md](UPSTREAM.md).
 
-## XV-3080 emulator development
+## JV-1080 / JV-2080 / XV-3080 integration
 
-XV-3080 board, LCD, front-panel and ROM research is maintained in the separate [s-carcass fork](https://github.com/yayulabuki-png/s-carcass), based on [superctr/sound-carcass](https://github.com/superctr/sound-carcass).
+The [s-carcass fork](https://github.com/yayulabuki-png/s-carcass), based on [superctr/sound-carcass](https://github.com/superctr/sound-carcass), supplies the board emulation, LCD/bitmap display, front-panel buttons and dial, LED state, expansion slots, data cards, NVRAM, save states and MIDI/audio engine for exactly three devices: JV-1080, JV-2080 and XV-3080. The 88emu adapter exposes these three model entries only; unrelated models and their ROM/card bundles are not added to the 88emu registry.
 
-The repository is linked here as the `vendor/s-carcass` Git submodule. This is a pinned source reference only: it does not enter the Gearmulator/88emu build or patch pipeline. Emulator changes are made and tested in `yayulabuki-png/s-carcass` on the `dev/xv3080` branch; this repository only records the submodule revision when a cross-project reference is needed.
+The source is pinned as the `vendor/s-carcass` Git submodule and compiled into the 88emu engine. Small Windows/MSVC portability changes required by the 88emu build are kept as ordered patches under `patches-scarcass/` and applied to the submodule working tree only during the build; they do not modify the upstream s-carcass branch. Panel graphics are kept under `assets/88emu/` and are registered in the shared Standalone/VST3 BinaryData target. ROM and firmware images are never included in this repository or its build artifacts.
 
 Initialize it after cloning with:
 

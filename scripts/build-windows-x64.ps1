@@ -173,6 +173,26 @@ $ConfigureArguments = @(
     "-Dgearmulator_SYNTH_OL3S=OFF",
     "-Dgearmulator_SYNTH_SXX330=OFF"
 )
+ 
+$Sccache = Get-Command sccache -ErrorAction SilentlyContinue
+if ($Sccache) {
+    Write-Host "Compiler cache: $($Sccache.Source)"
+    Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--version") -Description "Check sccache"
+    $ConfigureArguments += @(
+        "-DCMAKE_C_COMPILER_LAUNCHER=sccache",
+        "-DCMAKE_CXX_COMPILER_LAUNCHER=sccache",
+        "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW",
+        "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"
+    )
+} else {
+    Write-Warning "sccache was not found; using the CMake build-directory cache only."
+    # Clear a launcher persisted in a restored CMakeCache so local fallback builds do not
+    # accidentally depend on an sccache executable that is no longer on PATH.
+    $ConfigureArguments += @(
+        "-DCMAKE_C_COMPILER_LAUNCHER=",
+        "-DCMAKE_CXX_COMPILER_LAUNCHER="
+    )
+}
 
 Invoke-CheckedCommand -FilePath "cmake" -ArgumentList $ConfigureArguments -Description "Configure Windows x64 Release"
 

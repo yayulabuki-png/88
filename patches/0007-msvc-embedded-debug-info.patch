@@ -1,11 +1,16 @@
 diff --git a/source/cmake/base.cmake b/source/cmake/base.cmake
 --- a/source/cmake/base.cmake
 +++ b/source/cmake/base.cmake
-@@ -22 +22 @@
+@@ -19,5 +19,5 @@
+ 	# /Oy omit frame pointers
+ 	# /GT enable fiber-safe optimizations
+ 	# /GL Whole Program Optimization
 -	# /Zi Generate Debug Info PDB
 +	# Debug information format is selected through CMAKE_MSVC_DEBUG_INFORMATION_FORMAT.
-@@ -28,2 +28,2 @@
+ 	# /Oi Enable Intrinsic Functions
+@@ -28,3 +28,3 @@
 -	set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
 -	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
 +	set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Oi /Ot")
 +	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Oi /Ot")
+ 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive- /MP")

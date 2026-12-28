@@ -6,4 +6,7 @@
 #ifndef __attribute__
 #define __attribute__(...)
 #endif
+#ifndef __builtin_expect
+#define __builtin_expect(expression, expected) (expression)
+#endif
 #endif

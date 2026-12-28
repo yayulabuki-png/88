@@ -39,6 +39,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $ScarcassPath ".git"))) {
     throw "The s-carcass submodule is missing: $ScarcassPath"
 }
 $ScarcassSha = (& git -C $ScarcassPath rev-parse HEAD).Trim()
+& (Join-Path $PSScriptRoot "apply-scarcass-patches.ps1") -ScarcassPath $ScarcassPath
 $PlayerAssetsPath = Join-Path $UpstreamPath "source/ronaldo/88emu/88emuplayer/assets"
 $ScarcassPanelAssets = @(
     "jv1080_panel.png", "jv1080_lamps.png",

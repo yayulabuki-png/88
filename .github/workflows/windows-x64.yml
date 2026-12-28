@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: vendor/gearmulator/build-88emu-win64
-          key: 88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-${{ hashFiles('patches/*.patch') }}
+          key: 88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-${{ hashFiles('patches/*.patch', 'patches-scarcass/*.patch', 'scripts/*.ps1', 'assets/88emu/*') }}
           restore-keys: |
             88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-
 

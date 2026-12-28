@@ -1,0 +1,154 @@
+--- a/src/dsp/xp.cpp
++++ b/src/dsp/xp.cpp
+@@ -520,7 +520,7 @@
+ {
+ 	const uint32_t clock = (k == RAMP_TVA1) ? (xp->frame_counter >> 1) : (xp->frame_counter >> 3);
+ 	const int divider = (control >> 12) & 3;
++	return ramp_clock_t{ !(clock & hold_masks[divider]), k == RAMP_RESO ? 0 : (int32_t)(((clock >> hold_shifts[divider]) & 1) ^ 1) };
+-	return (ramp_clock_t){ !(clock & hold_masks[divider]), k == RAMP_RESO ? 0 : (int32_t)(((clock >> hold_shifts[divider]) & 1) ^ 1) };
+ }
+ 
+ static inline int32_t ramp_target(const uint32_t *p, int k)
+@@ -743,13 +743,13 @@
+ 	{
+ 		const int shift = (byte >> 4) & 7;
+ 		const int mantissa = shift ? (byte & 0x0f) + 16 : (byte & 0x0f);
++		return wave_cell_t{ bit(byte, 7) ? -mantissa : mantissa, 1 << (shift ? shift + 5 : 6) };
+-		return (wave_cell_t){ bit(byte, 7) ? -mantissa : mantissa, 1 << (shift ? shift + 5 : 6) };
+ 	}
+ 	if (bit(format, 0))
++		return wave_cell_t{ (int8_t)byte, 1 };
+-		return (wave_cell_t){ (int8_t)byte, 1 };
+ 
+ 	const uint8_t shifts = region_byte(xp, region, base, address >> 5);
++	return wave_cell_t{ (int8_t)byte, gap_scale[(shifts >> ((address >> 2) & 4)) & 15] };
+-	return (wave_cell_t){ (int8_t)byte, gap_scale[(shifts >> ((address >> 2) & 4)) & 15] };
+ }
+ 
+ static inline int32_t delta_of(wave_cell_t c) { return (uint32_t)c.mantissa * (uint32_t)c.scale; }
+@@ -784,21 +784,21 @@
+ 	if (!s.backward)
+ 	{
+ 		if (s.address < end)
++			return address_step_t{ s.address + 1, false };
+-			return (address_step_t){ s.address + 1, false };
+ 		if (!looping)
++			return address_step_t{ s.address >= end ? s.address : s.address + 1, false };
+-			return (address_step_t){ s.address >= end ? s.address : s.address + 1, false };
+ 		if (s.address >= end)
++			return alternate ? address_step_t{ s.address, true } : address_step_t{ loop, false };
++		return address_step_t{ s.address + 1, false };
+-			return alternate ? (address_step_t){ s.address, true } : (address_step_t){ loop, false };
+-		return (address_step_t){ s.address + 1, false };
+ 	}
+ 
+ 	if (s.address <= loop)
+ 	{
+ 		if (alternate && looping)
++			return address_step_t{ s.address, false };
++		return address_step_t{ s.address, true };
+-			return (address_step_t){ s.address, false };
+-		return (address_step_t){ s.address, true };
+ 	}
++	return address_step_t{ s.address - 1, true };
+-	return (address_step_t){ s.address - 1, true };
+ }
+ 
+ static inline bool at_marker(const reader_bounds_t *b, address_step_t s)
+@@ -950,12 +950,12 @@
+ 	{
+ 		const int shift = (byte >> 4) & 7;
+ 		const int mantissa = shift ? (byte & 0x0f) + 16 : (byte & 0x0f);
++		return wave_cell_t{ bit(byte, 7) ? -mantissa : mantissa, 1 << (shift ? shift + 5 : 6) };
+-		return (wave_cell_t){ bit(byte, 7) ? -mantissa : mantissa, 1 << (shift ? shift + 5 : 6) };
+ 	}
+ 	if (kind == READ_PCM8)
++		return wave_cell_t{ (int8_t)byte, 1 };
+-		return (wave_cell_t){ (int8_t)byte, 1 };
+ 	const uint8_t shifts = base[address >> 5];
++	return wave_cell_t{ (int8_t)byte, gap_scale[(shifts >> ((address >> 2) & 4)) & 15] };
+-	return (wave_cell_t){ (int8_t)byte, gap_scale[(shifts >> ((address >> 2) & 4)) & 15] };
+ }
+ 
+ /* the phase, address and predictor pages advanced by one frame of the reader; returns the interpolated sample */
+@@ -972,8 +972,8 @@
+ 	address_step_t s1, s2;
+ 	if (__builtin_expect(!backward && address + 2 < bounds.end, 1))
+ 	{
++		s1 = address_step_t{ address + 1, false };
++		s2 = address_step_t{ address + 2, false };
+-		s1 = (address_step_t){ address + 1, false };
+-		s2 = (address_step_t){ address + 2, false };
+ 	}
+ 	else
+ 	{
+@@ -2181,18 +2181,18 @@
+ 		e_load(&b, SLJIT_R3, CELL(dsp.cycle));
+ 		sljit_emit_op2(b.c, SLJIT_ADD, SLJIT_R3, 0, SLJIT_R3, 0, SLJIT_IMM, 1);
+ 		e_store(&b, CELL(dsp.cycle), SLJIT_R3);
++		jumps[jump_count++] = block_jump_t{ sljit_emit_cmp(b.c, SLJIT_EQUAL, SLJIT_R3, 0, SLJIT_IMM, slot_count(xp)), -1 };
+-		jumps[jump_count++] = (block_jump_t){ sljit_emit_cmp(b.c, SLJIT_EQUAL, SLJIT_R3, 0, SLJIT_IMM, slot_count(xp)), -1 };
+ 
+ 		if (special(s, XP_SPECIAL_BRANCH))
+ 		{
+ 			const sljit_s32 condition = branch_condition(s->cram);
+ 			if (condition == SLJIT_JUMP)
++				jumps[jump_count++] = block_jump_t{ sljit_emit_jump(b.c, SLJIT_JUMP), branch_target(pc, s->cram) };
+-				jumps[jump_count++] = (block_jump_t){ sljit_emit_jump(b.c, SLJIT_JUMP), branch_target(pc, s->cram) };
+ 			else if (condition >= 0)
++				jumps[jump_count++] = block_jump_t{ sljit_emit_cmp(b.c, condition, XP_REG_ACC, 0, SLJIT_IMM, 0), branch_target(pc, s->cram) };
+-				jumps[jump_count++] = (block_jump_t){ sljit_emit_cmp(b.c, condition, XP_REG_ACC, 0, SLJIT_IMM, 0), branch_target(pc, s->cram) };
+ 		}
+ 		if (pc == XP_DSP_SLOTS - 1)
++			jumps[jump_count++] = block_jump_t{ sljit_emit_jump(b.c, SLJIT_JUMP), -1 };
+-			jumps[jump_count++] = (block_jump_t){ sljit_emit_jump(b.c, SLJIT_JUMP), -1 };
+ 	}
+ 	sljit_label *done = sljit_emit_label(b.c);
+ 	e_store(&b, CELL(dsp.acc), XP_REG_ACC);
+--- a/src/dsp/xv.cpp
++++ b/src/dsp/xv.cpp
+@@ -1164,12 +1164,12 @@
+ 	const uint32_t index = s.address & XV_INDEX_MASK;
+ 	const bool turns = mode == XV_LOOP_ALTERNATE && s.backward ? index <= (loop_at & XV_INDEX_MASK) : s.address == end_at;
+ 	if (!turns)
++		return address_step_t{ in_bank(s.address, s.backward ? index - 1 : index + 1), s.backward, false, false };
+-		return (address_step_t){ in_bank(s.address, s.backward ? index - 1 : index + 1), s.backward, false, false };
+ 	switch (mode)
+ 	{
++	case XV_LOOP_FORWARD: return address_step_t{ in_bank(s.address, loop_at), s.backward, true, true };
++	case XV_LOOP_ALTERNATE: return address_step_t{ s.address, !s.backward, true, !s.backward };
++	default: return address_step_t{ s.address, s.backward, false, false };
+-	case XV_LOOP_FORWARD: return (address_step_t){ in_bank(s.address, loop_at), s.backward, true, true };
+-	case XV_LOOP_ALTERNATE: return (address_step_t){ s.address, !s.backward, true, !s.backward };
+-	default: return (address_step_t){ s.address, s.backward, false, false };
+ 	}
+ }
+ 
+--- a/src/dsp/xv_drc.cpp
++++ b/src/dsp/xv_drc.cpp
+@@ -381,12 +381,12 @@
+ 	const sljit_s32 op = loads[size];
+ 	parameter_t at;
+ 	if (index.p == SLJIT_IMM)
++		at = parameter_t{ base.p, base.w + (index.w << scale) };
+-		at = (parameter_t){ base.p, base.w + (index.w << scale) };
+ 	else
+ 	{
+ 		sljit_emit_op1(b->c, SLJIT_MOV_U32, SLJIT_R4, 0, index.p, index.w);
+ 		sljit_emit_op2(b->c, SLJIT_ADD, SLJIT_R4, 0, SLJIT_R4, 0, SLJIT_IMM, base.w >> scale);
++		at = parameter_t{ SLJIT_MEM2(base.p & 0x7f, SLJIT_R4), scale };
+-		at = (parameter_t){ SLJIT_MEM2(base.p & 0x7f, SLJIT_R4), scale };
+ 	}
+ 	if (store)
+ 		sljit_emit_op1(b->c, op, at.p, at.w, value.p, value.w);
+--- a/src/periph/upd765.cpp
++++ b/src/periph/upd765.cpp
+@@ -173,7 +173,7 @@
+ {
+ 	*this = Upd765{};
+ 	clock = clock_hz;
++	config = settings ? *settings : Config{ 1, false, false, 77 };
+-	config = settings ? *settings : (Config){ 1, false, false, 77 };
+ 	if (config.drives < 1 || config.drives > UPD765_DRIVES)
+ 		config.drives = 1;
+ 	if (!config.recalibrate_steps)

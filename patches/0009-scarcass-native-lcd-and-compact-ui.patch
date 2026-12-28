@@ -22,7 +22,7 @@
          m_processor.config().saveIfNeeded();
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
-@@ -241,4 +241,5 @@
+@@ -243,4 +243,5 @@
              updateLeds(0);
          }
 +        setGuiScale(m_processor.config().getIntValue("scale", 100));

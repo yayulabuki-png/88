@@ -26,7 +26,7 @@ diff --git a/source/framework/juce/jucePlayerLib/midiInputRouting.h b/source/fra
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
-@@ -626,6 +626,15 @@
+@@ -778,5 +778,14 @@
  	void Processor::addMidiBuffer(const juce::MidiBuffer& _midi, const uint8_t _port, const synthLib::MidiEventSource _source)
  	{
 +		// The VST3 receives one host MIDI stream, while Standalone's default physical input

@@ -97,6 +97,8 @@ if (-not (Test-Path -LiteralPath $PlayerCMakeLists)) {
     throw "88emuPlayer CMakeLists.txt was not found: $PlayerCMakeLists"
 }
 $PlayerCMake = [System.IO.File]::ReadAllText($PlayerCMakeLists)
+# Normalize Windows CRLF before the anchored FORMATS regex and write the CMake fragment back as LF.
+$PlayerCMake = $PlayerCMake.Replace("`r`n", "`n").Replace("`r", "`n")
 $PlayerCMakeChanged = $false
 
 # Add VST3 to the same JUCE target as Standalone, preserving the shared editor and assets.

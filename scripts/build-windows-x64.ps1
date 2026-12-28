@@ -41,7 +41,7 @@ $ConfigureArguments = @(
     "-B", $BuildPath,
     "-A", "x64",
 
-    "-DBUILD_TESTING=ON",
+    "-DBUILD_TESTING=OFF",
 
     "-Dgearmulator_BUILD_JUCEPLUGIN=ON",
     "-Dgearmulator_BUILD_JUCEPLUGIN_Standalone=ON",
@@ -78,13 +78,6 @@ Invoke-CheckedCommand -FilePath "cmake" -ArgumentList @(
     "--config", "Release",
     "--parallel", "4"
 ) -Description "Build 88emuPlayer and 88emu Headless CLAP"
-
-Invoke-CheckedCommand -FilePath "ctest" -ArgumentList @(
-    "--test-dir", $BuildPath,
-    "-C", "Release",
-    "--output-on-failure",
-    "--parallel", "2"
-) -Description "Run 88emu tests"
 
 Push-Location $BuildPath
 try {

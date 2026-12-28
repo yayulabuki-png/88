@@ -1,0 +1,61 @@
+name: Windows x64 88emu
+
+on:
+  push:
+    branches:
+      - main
+      - "dev/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: MSVC x64 / Release
+    runs-on: windows-2022
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      - name: Check out Gearmulator (pinned upstream)
+        uses: actions/checkout@v4
+        with:
+          repository: dsp56300/gearmulator
+          ref: e9108b3c51187e6aae868d2cd856ec2f5600938e
+          path: vendor/gearmulator
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Record upstream revision
+        shell: pwsh
+        run: |
+          $sha = git -C vendor/gearmulator rev-parse HEAD
+          "Gearmulator upstream commit: $sha" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Apply project patches
+        shell: pwsh
+        run: ./scripts/apply-upstream-patches.ps1 -UpstreamPath ./vendor/gearmulator
+
+      - name: Configure, build, test and package 88emu
+        shell: pwsh
+        run: ./scripts/build-windows-x64.ps1 -UpstreamPath ./vendor/gearmulator -BuildPath ./vendor/gearmulator/build-88emu-win64
+
+      - name: Upload Windows x64 packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: 88emu-windows-x64-${{ github.run_number }}
+          path: vendor/gearmulator/build-88emu-win64/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

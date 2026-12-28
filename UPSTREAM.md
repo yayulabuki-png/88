@@ -34,7 +34,7 @@ The 88emu integration uses the s-carcass JV-1080, JV-2080 and XV-3080 board impl
 
 ## Build cache
 
-The hosted workflow uses two independent cache layers. The project uses the Ninja generator inside an x64 MSVC developer environment because CMake's compiler-launcher property is executed by Makefile and Ninja generators, not the Visual Studio generator.
+The hosted workflow uses two independent cache layers. The project uses the Ninja generator inside an x64 MSVC developer environment because CMake's compiler-launcher property is executed by Makefile and Ninja generators, not the Visual Studio generator. Patch `0007-msvc-embedded-debug-info.patch` removes Gearmulator's hard-coded `/Zi`; the CMake Embedded format (`/Z7`) must be the sole debug-information switch for sccache to cache MSVC outputs correctly.
 
 1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64-ninja`, preserving the Ninja generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, build scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
 2. `mozilla-actions/sccache-action` provides the shared compiler cache. CMake uses `sccache` as the C and C++ compiler launcher, with embedded MSVC debug information for cache-compatible object compilation. `SCCACHE_GHA_ENABLED=true` stores cache entries in GitHub Actions cache; each run reports hit/miss statistics.

@@ -1,0 +1,13 @@
+diff --git a/source/cmake/base.cmake b/source/cmake/base.cmake
+--- a/source/cmake/base.cmake
++++ b/source/cmake/base.cmake
+@@ -22,8 +22,8 @@
+-	# /Zi Generate Debug Info PDB
++	# Debug information format is selected through CMAKE_MSVC_DEBUG_INFORMATION_FORMAT.
+ 	# /Oi Enable Intrinsic Functions
+ 	# /Ot Favor Fast Code
+ 	# /permissive- Standards Conformance
+ 	# /MP Multiprocessor Compilation
+ 
+-	set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
+-	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")

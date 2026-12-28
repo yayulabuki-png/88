@@ -64,6 +64,27 @@ if (-not (Test-Path -LiteralPath $PlayerCMakeLists)) {
 $PlayerCMake = [System.IO.File]::ReadAllText($PlayerCMakeLists)
 $PlayerCMakeChanged = $false
 
+# Register the s-carcass panel images in the JUCE BinaryData target. Keep this
+# project-specific addition here instead of anchoring a patch to upstream CMake line numbers.
+$PanelBinaryAssets = @(
+    '${HARDWARE_SKIN_DIR}/jv1080_panel.png',
+    '${HARDWARE_SKIN_DIR}/jv1080_lamps.png',
+    '${HARDWARE_SKIN_DIR}/jv2080_panel.png',
+    '${HARDWARE_SKIN_DIR}/jv2080_lamps.png',
+    '${HARDWARE_SKIN_DIR}/xv3080_panel.png',
+    '${HARDWARE_SKIN_DIR}/xv3080_lamps.png'
+)
+$PanelAssetAnchor = '${HARDWARE_SKIN_DIR}/value_knob.png'
+$MissingPanelAssets = @($PanelBinaryAssets | Where-Object { -not $PlayerCMake.Contains($_) })
+if ($MissingPanelAssets.Count -gt 0) {
+    if (-not $PlayerCMake.Contains($PanelAssetAnchor)) {
+        throw "Could not find the 88emuPlayer BinaryData asset insertion point."
+    }
+    $PanelAssetLines = ($MissingPanelAssets | ForEach-Object { "`t$_" }) -join [Environment]::NewLine
+    $PlayerCMake = $PlayerCMake.Replace($PanelAssetAnchor, $PanelAssetAnchor + [Environment]::NewLine + $PanelAssetLines)
+    $PlayerCMakeChanged = $true
+}
+
 # Add VST3 to the same JUCE target as Standalone, preserving the shared editor and assets.
 $AlreadyVst3Pattern = '(?m)^[ \t]*FORMATS[ \t]+Standalone[ \t]+VST3[ \t]*$'
 $Vst3FormatPattern = '(?m)^([ \t]*FORMATS[ \t]+)Standalone[ \t]*$'

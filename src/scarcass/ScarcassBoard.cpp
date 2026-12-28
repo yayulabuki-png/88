@@ -330,6 +330,12 @@ namespace emu88Lib
         m_midiOutParser.getEvents(events);
     }
 
+    void ScarcassBoard::transportDiscontinuity()
+    {
+        // Drop host packets that have not yet entered the emulated MIDI wire queue.
+        m_pendingMidi.clear();
+    }
+
     void ScarcassBoard::setButtons(const uint64_t buttons)
     {
         switch(m_model)

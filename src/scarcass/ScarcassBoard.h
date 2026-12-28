@@ -34,6 +34,7 @@ namespace emu88Lib
 
         void addMidiEvent(const synthLib::SMidiEvent& event);
         void readMidiOut(std::vector<synthLib::SMidiEvent>& events);
+        void transportDiscontinuity();
         void setButtons(uint64_t buttons);
         void turnDial(int steps);
         uint32_t leds() const;

@@ -41,6 +41,9 @@ if (-not (Test-Path -LiteralPath $PlayerCMakeLists)) {
     throw "88emuPlayer CMakeLists.txt was not found: $PlayerCMakeLists"
 }
 $PlayerCMake = [System.IO.File]::ReadAllText($PlayerCMakeLists)
+$PlayerCMakeChanged = $false
+
+# Add VST3 to the same JUCE target as Standalone, preserving the shared editor and assets.
 $AlreadyVst3Pattern = '(?m)^[ \t]*FORMATS[ \t]+Standalone[ \t]+VST3[ \t]*$'
 $Vst3FormatPattern = '(?m)^([ \t]*FORMATS[ \t]+)Standalone[ \t]*$'
 if ($PlayerCMake -notmatch $AlreadyVst3Pattern) {
@@ -50,9 +53,44 @@ if ($PlayerCMake -notmatch $AlreadyVst3Pattern) {
         throw "Expected exactly one Standalone JUCE format entry in 88emuPlayer CMakeLists.txt; found $($FormatMatches.Count)"
     }
     $PlayerCMake = $Vst3FormatRegex.Replace($PlayerCMake, '${1}Standalone VST3', 1)
+    $PlayerCMakeChanged = $true
+}
+
+# 88emuPlayer calls juce_add_plugin directly rather than the upstream helper macro, so
+# register its VST3 bundle and accompanying license/readme as an explicit CPack component.
+$Vst3InstallPresentPattern = '(?m)^[ \t]*if\(MSVC AND TARGET 88emuplayer_VST3\)[ \t]*$'
+if ($PlayerCMake -notmatch $Vst3InstallPresentPattern) {
+    $AnchorRegex = [regex]::new('(?m)^(set\(playerProductName "88emuPlayer"\))[ \t]*$')
+    $AnchorMatches = $AnchorRegex.Matches($PlayerCMake)
+    if ($AnchorMatches.Count -ne 1) {
+        throw "Expected exactly one playerProductName anchor in 88emuPlayer CMakeLists.txt; found $($AnchorMatches.Count)"
+    }
+
+    $Vst3InstallBlock = @'
+if(MSVC AND TARGET 88emuplayer_VST3)
+	get_target_property(vst3OutputFolder 88emuplayer_VST3 ARCHIVE_OUTPUT_DIRECTORY)
+	install(DIRECTORY "${vst3OutputFolder}/${playerProductName}.vst3" DESTINATION .
+		COMPONENT ${playerProductName}-VST3 FILES_MATCHING PATTERN "*.vst3" PATTERN "*.json")
+	install(FILES "${CMAKE_SOURCE_DIR}/LICENSE.md" DESTINATION . COMPONENT ${playerProductName}-VST3)
+	install(FILES "${CMAKE_SOURCE_DIR}/doc/readme/88emuPlayer.md" DESTINATION . RENAME README.md COMPONENT ${playerProductName}-VST3)
+	install(FILES "${CMAKE_SOURCE_DIR}/doc/changelog_split/changelog_${playerProductName}.txt" DESTINATION . COMPONENT ${playerProductName}-VST3 OPTIONAL)
+endif()
+'@
+    $Vst3InstallBlock = $Vst3InstallBlock.Trim()
+    $InsertInstallRule = [System.Text.RegularExpressions.MatchEvaluator]{
+        param($Match)
+        $Match.Groups[1].Value + [Environment]::NewLine + $Vst3InstallBlock
+    }
+    $PlayerCMake = $AnchorRegex.Replace($PlayerCMake, $InsertInstallRule, 1)
+    $PlayerCMakeChanged = $true
+}
+
+if ($PlayerCMakeChanged) {
     [System.IO.File]::WriteAllText($PlayerCMakeLists, $PlayerCMake, [System.Text.UTF8Encoding]::new($false))
 }
 Write-Host "88emuPlayer JUCE formats: Standalone VST3"
+Write-Host "88emuPlayer VST3 CPack component: configured"
+
 
 $BuildPath = [System.IO.Path]::GetFullPath($BuildPath)
 Write-Host "Build directory: $BuildPath"
@@ -114,6 +152,35 @@ $Packages = @(Get-ChildItem -LiteralPath $BuildPath -Filter "*.zip" -File)
 if ($Packages.Count -eq 0) {
     throw "Packaging completed but no ZIP files were produced in $BuildPath"
 }
+
+
+$Vst3Packages = @($Packages | Where-Object { $_.Name -like "*88emuPlayer-VST3*.zip" })
+if ($Vst3Packages.Count -ne 1) {
+    throw "Expected exactly one 88emuPlayer VST3 ZIP package; found $($Vst3Packages.Count)"
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$Vst3Archive = [System.IO.Compression.ZipFile]::OpenRead($Vst3Packages[0].FullName)
+try {
+    $Vst3Entries = @($Vst3Archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+    $Vst3BinaryEntries = @($Vst3Entries | Where-Object {
+        $_ -match '(^|/)88emuPlayer\.vst3/Contents/x86_64-win/88emuPlayer\.vst3$'
+    })
+    $LicenseEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)LICENSE\.md$' })
+    $ReadmeEntries = @($Vst3Entries | Where-Object { $_ -match '(^|/)README\.md$' })
+
+    if ($Vst3BinaryEntries.Count -eq 0) {
+        throw "The VST3 ZIP is missing Contents/x86_64-win/88emuPlayer.vst3"
+    }
+    if ($LicenseEntries.Count -eq 0 -or $ReadmeEntries.Count -eq 0) {
+        throw "The VST3 ZIP must include LICENSE.md and README.md"
+    }
+}
+finally {
+    $Vst3Archive.Dispose()
+}
+
+Write-Host "VST3 package contents validated: $($Vst3Packages[0].FullName)"
 
 Write-Host ""
 Write-Host "=== Generated packages ==="

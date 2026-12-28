@@ -1,0 +1,74 @@
+diff --git a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
+--- a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
++++ b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
+@@ -77,3 +77,3 @@
+ 	PLUGIN_CODE TscH
+-	FORMATS Standalone
++	FORMATS Standalone VST3
+ 	PRODUCT_NAME "88emuPlayer"
+diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
+--- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
++++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
+@@ -26,6 +26,12 @@
+     void Editor::populateAudioSettings()
+     {
+         auto* holder = juce::StandalonePluginHolder::getInstance();
+-        if (!holder || !m_settingsRoot)
++        if (!m_settingsRoot)
+             return;
++        if (auto* controls = m_settingsRoot->GetElementById("audioStandaloneControls"))
++            juceRmlUi::helper::setVisible(controls, holder != nullptr);
++        if (auto* host = m_settingsRoot->GetElementById("audioHostManaged"))
++            juceRmlUi::helper::setVisible(host, holder == nullptr);
++        if (!holder)
++            return;
+         auto& manager = holder->deviceManager;
+@@ -306,6 +312,12 @@
+     void Editor::populateMidiSettings()
+     {
+         auto* holder = juce::StandalonePluginHolder::getInstance();
+-        if (!holder || !m_settingsRoot)
++        if (!m_settingsRoot)
+             return;
++        if (auto* controls = m_settingsRoot->GetElementById("midiStandaloneControls"))
++            juceRmlUi::helper::setVisible(controls, holder != nullptr);
++        if (auto* host = m_settingsRoot->GetElementById("midiHostManaged"))
++            juceRmlUi::helper::setVisible(host, holder == nullptr);
++        if (!holder)
++            return;
+         auto& manager = holder->deviceManager;
+diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
+--- a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
++++ b/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml
+@@ -111,6 +111,8 @@
+ 				<div class="hardwareSettingsPageHeader">
+ 					<h1>Audio</h1>
+ 				</div>
++				<div id="audioHostManaged" class="hardwareMidiNote" style="display: none;">Audio device, sample rate and buffer settings are managed by your DAW host when loaded as a VST3 instrument.</div>
++				<div id="audioStandaloneControls">
+ 				<div class="hardwareSettingsSectionLabel">Audio device</div>
+ 				<div class="hardwareFormGrid">
+ 					<div class="hardwareField"><label>Driver</label><combo id="audioDeviceType" popup="window"/></div>
+@@ -133,6 +135,7 @@
+ 				<div class="hardwareFormGrid hardwareFormList">
+ 					<div class="hardwareField"><label>Analog Output Emulation</label><combo id="analogOutputMode" popup="window"/></div>
+ 				</div>
++				</div>
+ 			</div>
+ 
+ 			<div id="pageSettingsMidi" class="hardwareSettingsPage" style="display: none;">
+@@ -141,6 +144,8 @@
+ 					<h1>MIDI</h1>
+ 				</div>
++				<div id="midiHostManaged" class="hardwareMidiNote" style="display: none;">MIDI input is supplied by the DAW host. Select a physical input in the DAW and route it to this instrument track. Standalone keeps its built-in MIDI device selector.</div>
++				<div id="midiStandaloneControls">
+ 				<div class="hardwareMidiRow">
+ 					<div class="hardwareField hardwareMidiOutput"><label>Output</label><combo id="midiOutputDevice" popup="window"/></div>
+ 					<div id="btPortMidi" class="hardwareChoice hardwarePortMidi"><button id="button" class="settings-checkbox"/><label>Enable Virtual Port</label></div>
+@@ -158,6 +163,7 @@
+ 				</div>
+ 				<div id="portMidiUnsupported" class="hardwareMidiNote" style="display: none;">Virtual MIDI ports are not supported on Windows. To connect other applications, install a loopback driver such as loopMIDI and enable its port above.</div>
++				</div>
+ 			</div>
+ 
+ 			<div id="pageSettingsDeveloper" class="hardwareSettingsPage" style="display: none;">

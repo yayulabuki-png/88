@@ -41,7 +41,7 @@ The CMake build directory is cached between runs for incremental recompilation. 
 ## Adding a feature
 
 1. Edit the checked-out Gearmulator source under `vendor/gearmulator`.
-2. Run the local build and tests.
+2. Run the local build. The workflow skips the full test suite during this focused UI change; run existing tests when changing engine behavior.
 3. Export the changes as a patch:
    ```powershell
    git -C vendor/gearmulator diff --binary > patches/0001-feature-name.patch

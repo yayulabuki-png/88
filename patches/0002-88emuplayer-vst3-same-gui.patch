@@ -1,11 +1,3 @@
-diff --git a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
---- a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
-+++ b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
-@@ -76,3 +76,3 @@
- 	PLUGIN_CODE TscH
--	FORMATS Standalone
-+	FORMATS Standalone VST3
- 	PRODUCT_NAME "88emuPlayer"
 diff --git a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorAudioMidi.cpp

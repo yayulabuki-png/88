@@ -8,7 +8,10 @@
  	class Mv30;
  	class ProE;
  
-@@ -168,9 +169,7 @@
+@@ -64,1 +62,2 @@
+ 				std::vector<uint8_t> mono;
++				std::vector<uint8_t> rgba; // Native s-carcass glass, row-major RGBA.
+@@ -168,9 +167,7 @@
  		std::unique_ptr<LaBoard> m_la;
  		std::unique_ptr<Cm64> m_cm64;
  		std::unique_ptr<Sc55Board> m_sc55;
@@ -234,8 +237,3 @@
 +target_sources(88lib PRIVATE "${SCARCASS_PROJECT_ROOT}/src/scarcass/ScarcassBoard.cpp")
 +target_include_directories(88lib PUBLIC "${SCARCASS_PROJECT_ROOT}/src")
 +target_link_libraries(88lib PUBLIC scarcass_three_models)
---- a/source/ronaldo/88emu/88lib/hardwareDevice.h
-+++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
-@@ -64,1 +62,2 @@
- 				std::vector<uint8_t> mono;
-+				std::vector<uint8_t> rgba; // Native s-carcass glass, row-major RGBA.

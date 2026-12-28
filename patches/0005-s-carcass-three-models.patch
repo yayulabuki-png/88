@@ -247,13 +247,11 @@
  		{
  			// The SC-880's 136 x 34 dot matrix; it has no character controller to hand over.
  			const auto& lcd = m_sc88Pro->graphicLcd();
-@@ -800,9 +824,6 @@
+@@ -800,9 +824,7 @@
  		if(m_cm32p) m_cm32p->transportDiscontinuity(m_transportGeneration);
  		if(m_la) m_la->transportDiscontinuity(m_transportGeneration);
  		if(m_cm64) m_cm64->transportDiscontinuity(m_transportGeneration);
--		if(m_nu10b) m_nu10b->transportDiscontinuity(m_transportGeneration);
--		if(m_nu20b) m_nu20b->transportDiscontinuity(m_transportGeneration);
--		if(m_miig5) m_miig5->transportDiscontinuity(m_transportGeneration);
++		if(m_scarcass) m_scarcass->transportDiscontinuity();
  		if(m_mv30) m_mv30->transportDiscontinuity(m_transportGeneration);
  		if(m_proe) m_proe->transportDiscontinuity(m_transportGeneration);
  		silenceActiveChannels();

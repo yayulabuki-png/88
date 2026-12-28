@@ -1,7 +1,7 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
 --- a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
 +++ b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
-@@ -122,9 +122,14 @@
+@@ -123,9 +123,14 @@
  # README explains how to allow the quarantined app and CLI in System Settings.
  set(playerProductName "88emuPlayer")
 +if(MSVC AND TARGET 88emuplayer_VST3)

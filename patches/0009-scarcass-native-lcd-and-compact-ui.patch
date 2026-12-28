@@ -1,0 +1,93 @@
+--- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorSettings.cpp
++++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorSettings.cpp
+@@ -49,7 +49,18 @@
+     void Editor::setGuiScale(const int _percent)
+     {
++        const auto model = m_processor.deviceModel();
++        const bool compactPanel = model == emu88Lib::DeviceModel::Nu10b ||
++                                  model == emu88Lib::DeviceModel::Nu20b ||
++                                  model == emu88Lib::DeviceModel::Miig5;
++        const int baseHeight = compactPanel ? (g_defaultHeight * 144 + 93) / 187 : g_defaultHeight;
++        if(!m_offline)
++        {
++            m_sizeConstrainer.setMinimumSize(g_defaultWidth / 2, baseHeight / 2);
++            m_sizeConstrainer.setMaximumSize(g_defaultWidth * 3, baseHeight * 3);
++            m_sizeConstrainer.setFixedAspectRatio(static_cast<double>(g_defaultWidth) / baseHeight);
++        }
+         m_settingGuiScale = true;
+-        setSize(g_defaultWidth * _percent / 100, g_defaultHeight * _percent / 100);
++        setSize(g_defaultWidth * _percent / 100, baseHeight * _percent / 100);
+         m_settingGuiScale = false;
+         m_processor.config().setValue("scale", _percent);
+         m_processor.config().saveIfNeeded();
+--- a/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
++++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
+@@ -243,4 +243,5 @@
+ 			updateLeds(0);
+ 		}
++		setGuiScale(m_processor.config().getIntValue("scale", 100));
+ 		// The analogue output setting names the circuit Auto picks for the current board, and the
+ 		// MIDI page dims the part groups it lacks.
+--- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
++++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
+@@ -60,7 +60,23 @@
+ 		void setSnapshot(const emu88Lib::HardwareDevice::DisplaySnapshot::Screen& _snapshot)
+ 		{
+ 			if(_snapshot.type == emu88Lib::HardwareDevice::DisplaySnapshot::Type::Graphic)
+ 			{
++				const auto rgbaSize = static_cast<size_t>(_snapshot.width) * _snapshot.height * 4u;
++				if(_snapshot.width && _snapshot.height && _snapshot.mono.size() == rgbaSize)
++				{
++					m_source = juce::Image(juce::Image::ARGB, _snapshot.width, _snapshot.height, false);
++					const juce::Image::BitmapData target(m_source, juce::Image::BitmapData::writeOnly);
++					for(int y = 0; y < _snapshot.height; ++y)
++						for(int x = 0; x < _snapshot.width; ++x)
++						{
++							const auto offset = (static_cast<size_t>(y) * _snapshot.width + x) * 4u;
++							target.setPixelColour(x, y, juce::Colour(_snapshot.mono[offset], _snapshot.mono[offset + 1],
++							                                           _snapshot.mono[offset + 2], _snapshot.mono[offset + 3]));
++						}
++					m_canvas->setFixedTextureSize(_snapshot.width, _snapshot.height);
++					m_canvas->repaint();
++					return;
++				}
+ 				if(!_snapshot.width || !_snapshot.height ||
+ 				   _snapshot.mono.size() != static_cast<size_t>(_snapshot.width) * _snapshot.height)
+ 					return;
+--- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
++++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
+@@ -123,23 +123,25 @@
+ .modelJv1080 .panel, .modelJv2080 .panel, .modelXv3080 .panel { width: 612dp; height: 111.8dp; }
+ .scarcassPanel { display: none; position: absolute; left: 0dp; top: 0dp; width: 612dp; height: 111.8dp; }
+-.modelJv1080 .scarcassPanel, .modelJv2080 .scarcassPanel, .modelXv3080 .scarcassPanel { display: block; }
++.modelJv1080 .jv1080Panel { display: block; }
++.modelJv2080 .jv2080Panel { display: block; }
++.modelXv3080 .xv3080Panel { display: block; }
+ .modelJv1080 .modelLegacy, .modelJv2080 .modelLegacy, .modelXv3080 .modelLegacy { display: none; }
++.modelJv1080, .modelJv2080, .modelXv3080 { height: 144dp; }
+ .modelJv1080 .lcd { left: 100.6dp; top: 25.45dp; width: 188.5dp; height: 12.57dp; }
+ .modelJv2080 .lcd { left: 110.46dp; top: 25.1dp; width: 161.25dp; height: 40.3dp; }
+ .modelXv3080 .lcd { left: 93.96dp; top: 22.44dp; width: 188.75dp; height: 14.16dp; }
+ .modelJv1080 .volumeKnob { left: 57.9dp; top: 33.14dp; width: 13.71dp; height: 13.71dp; }
+ .modelJv2080 .volumeKnob { left: 57.4dp; top: 30.77dp; width: 14.72dp; height: 14.72dp; }
+ .modelXv3080 .volumeKnob { left: 48.7dp; top: 24.1dp; width: 14.21dp; height: 14.21dp; }
+-.modelJv1080 .playlist, .modelJv2080 .playlist, .modelXv3080 .playlist { left: 18dp; top: 120dp; width: 430dp; height: 60dp; }
+-.modelJv1080 .playlistEmpty, .modelJv2080 .playlistEmpty, .modelXv3080 .playlistEmpty { height: 60dp; line-height: 60dp; }
+-.modelJv1080 .playlistAdd, .modelJv2080 .playlistAdd, .modelXv3080 .playlistAdd { left: 456dp; top: 121dp; }
+-.modelJv1080 .playerButton, .modelJv2080 .playerButton, .modelXv3080 .playerButton { top: 122dp; }
+-.modelJv1080 .playerToggle, .modelJv2080 .playerToggle, .modelXv3080 .playerToggle { left: 481dp; }
+-.modelJv1080 .playerStop, .modelJv2080 .playerStop, .modelXv3080 .playerStop { left: 508dp; }
+-.modelJv1080 .deviceSelect, .modelJv2080 .deviceSelect, .modelXv3080 .deviceSelect { left: 478dp; top: 151dp; width: 126dp; }
++.playlist, .playlistAdd, .playerButton { display: none; }
++.modelJv1080 .deviceSelect, .modelJv2080 .deviceSelect, .modelXv3080 .deviceSelect {
++    left: 472dp; top: 116dp; width: 128dp; height: 22dp;
++    background-color: #25282d; border: 1dp #77818a; border-radius: 3dp;
++    color: #eeeeee; font-family: Roboto; font-size: 8dp; line-height: 20dp; text-align: center;
++}
+ .scarcassHit:hover { box-shadow: 0dp 0dp 2dp #ffad5c; }
+ .scarcassHit:active, .scarcassHit.pressed { background-color: rgba(0,0,0,45); box-shadow: inset 0dp 1dp 1dp rgba(0,0,0,90); }
+-.scarcassValue { border-radius: 50%; background-color: transparent; cursor: pointer; frames: 33; spriteprefix: value_; decorator: image(value_000 contain); speed: 224; }
++.scarcassValue { border-radius: 16.5dp; background-color: transparent; cursor: pointer; frames: 33; spriteprefix: value_; decorator: image(value_000 contain); speed: 224; }
+ .scarcassValue:hover { box-shadow: 0dp 0dp 2dp #ffad5c; }
+ .scarcassMidiLed { position: absolute; border-radius: 2dp; background-color: #163321; pointer-events: none; }
+ .scarcassMidiLed.on { background-color: #4cff5c; box-shadow: 0dp 0dp 2dp #4cff5c; }

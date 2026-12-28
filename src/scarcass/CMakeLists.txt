@@ -104,6 +104,8 @@ add_library(scarcass_three_models STATIC
     "${SCARCASS_SOURCE_DIR}/scemu/scemu.cpp"
     "${SCARCASS_SOURCE_DIR}/scemu/midi_map.cpp"
     "${SCARCASS_SOURCE_DIR}/scemu/modes.cpp"
+    "${SCARCASS_SOURCE_DIR}/host/glass.cpp"
+    "${SCARCASS_SOURCE_DIR}/host/lcd_font.cpp"
     "${SCARCASS_SOURCE_DIR}/periph/wave_rom.cpp"
     "${SCARCASS_SOURCE_DIR}/periph/tc160g22af.cpp"
     "${SCARCASS_SOURCE_DIR}/board/jv1080.cpp"

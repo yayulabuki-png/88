@@ -16,7 +16,7 @@
 
 namespace emu88Lib
 {
-    // These three s-carcass boards are initialized in their firmware GM mode only.
+    // Full native JV-1080 / JV-2080 / XV-3080 emulation, including their LCD glass.
     class ScarcassBoard
     {
     public:
@@ -46,6 +46,7 @@ namespace emu88Lib
         void lcdText(char line1[41], char line2[41]) const;
         bool bitmap(std::vector<uint8_t>& pixels, int& width, int& height);
         uint32_t bitmapGeneration() const;
+        bool renderGlass(std::vector<uint8_t>& rgba, int& width, int& height);
 
         size_t stateSize() const;
         size_t saveState(void* buffer, size_t size) const;
@@ -68,14 +69,12 @@ namespace emu88Lib
         {
             std::vector<uint8_t> bytes;
             size_t offset = 0;
+            uint8_t port = 0;
         };
 
-        void runSilent(uint32_t frames);
-        void tapButton(scemu_button_t button, uint32_t holdFrames, uint32_t gapFrames);
-        bool enterGmMode();
 
         static void midiOutThunk(int port, const uint8_t* bytes, size_t count, void* user);
-        void midiOut(const uint8_t* bytes, size_t count);
+        void midiOut(int port, const uint8_t* bytes, size_t count);
         void flushMidi();
 
         scemu_t* m_machine = nullptr;
@@ -83,8 +82,14 @@ namespace emu88Lib
         std::string m_error;
         uint64_t m_buttons = 0;
         std::deque<PendingMidi> m_pendingMidi;
-        std::vector<uint8_t> m_midiOutBytes;
-        synthLib::MidiBufferParser m_midiOutParser{synthLib::MidiEventSource::Device};
+        std::array<std::vector<uint8_t>, 4> m_midiOutBytes;
+        std::array<synthLib::MidiBufferParser, 4> m_midiOutParsers{
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device},
+            synthLib::MidiBufferParser{synthLib::MidiEventSource::Device}
+        };
         std::array<int32_t, SCEMU_MAX_OUTPUTS * 2> m_frame{};
+        uint64_t m_renderedSamples = 0;
     };
 }

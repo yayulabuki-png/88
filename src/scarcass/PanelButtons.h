@@ -26,4 +26,9 @@ enum class Xv3080PanelButton : uint8_t
     System, Utility, F1, F2, F3, F4, F5, F6, F7, F8, Palette, Exit,
     Dec, Up, Inc, Left, Down, Right, Shift, Enter, Undo, Effects, Preview, Value, Count
 };
+
+constexpr uint64_t panelButtonBit(const uint8_t button)
+{
+    return uint64_t{1} << button;
+}
 }

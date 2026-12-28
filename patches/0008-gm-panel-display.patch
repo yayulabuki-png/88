@@ -1,0 +1,24 @@
+--- a/source/ronaldo/88emu/88lib/deviceModel.h
++++ b/source/ronaldo/88emu/88lib/deviceModel.h
+@@ -223,19 +223,18 @@
+ 		return _model == DeviceModel::ProE;
+ 	}
+ 
+-	// Modules that run in their GM mode and nothing else: construction sets them up, and they
+-	// have no panel or display here.
++	// These three modules run in GM mode only; their physical front panels and LCDs remain visible.
+ 	constexpr bool isGmModuleModel(const DeviceModel _model)
+ 	{
+ 		return _model == DeviceModel::Nu10b || _model == DeviceModel::Nu20b || _model == DeviceModel::Miig5;
+ 	}
+ 
+ 	// The CM-32L's display is a service screen the case has no window for: the firmware
+ 	// drives its SED1200 whether or not one is attached, and those screens are the only way
+ 	// to read the board's state, so it is shown here the way the CM-32P's is. On the MT-32
+ 	// the same display is the front panel's.
+ 	constexpr bool deviceHasLcd(const DeviceModel model)
+ 	{
+ 		return model != DeviceModel::Xpgs && model != DeviceModel::VeGsPro && model != DeviceModel::Sc8820 &&
+-		       !isGmModuleModel(model) && (!isSc55Model(model) || getSc55DeviceProfile(model).panel != Sc55Panel::None);
++		       (!isSc55Model(model) || getSc55DeviceProfile(model).panel != Sc55Panel::None);
+ 	}

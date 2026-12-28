@@ -85,8 +85,10 @@
 +            const int height = lines * pitchY;
 +
 +            m_source = juce::Image(juce::Image::ARGB, width, height, false);
-+            juce::Graphics graphics(m_source);
-+            graphics.fillAll(juce::Colour(m_style.glass));
++            {
++                juce::Graphics graphics(m_source);
++                graphics.fillAll(juce::Colour(m_style.glass));
++            }
 +            const juce::Image::BitmapData target(m_source, juce::Image::BitmapData::writeOnly);
 +            for(int line = 0; line < lines; ++line)
 +            {
@@ -153,7 +155,7 @@
 +.modelJv1080 .playerButton, .modelJv2080 .playerButton, .modelXv3080 .playerButton { display: none; }
 +.modelJv1080 .deviceSelect, .modelJv2080 .deviceSelect, .modelXv3080 .deviceSelect {
 +    left: 472dp; top: 116dp; width: 128dp; height: 22dp;
-+    background-color: #25282d; border: 1dp solid #77818a; border-radius: 3dp;
++    background-color: #25282d; border: 1dp #77818a; border-radius: 3dp;
 +    color: #eeeeee; font-family: Roboto; font-size: 8dp; line-height: 20dp; text-align: center;
 +}
  .scarcassHit:hover { box-shadow: 0dp 0dp 2dp #ffad5c; }

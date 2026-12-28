@@ -6,6 +6,8 @@ This repository keeps our changes as small, reviewable patches instead of copyin
 
 The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data. The s-carcass engine sources are integrated for JV-1080, JV-2080 and XV-3080 only; each is driven into its firmware General MIDI mode at startup, and startup fails if that mode cannot be confirmed. These remain GM-only modules in 88emu: non-GM patch/performance/rhythm operation and model-specific front-panel UI are not exposed. Other s-carcass boards are deliberately not registered.
 
+The focused CI regression does not boot ROM-backed JV/XV firmware or verify rendered instrument audio. Those checks require the user's legally obtained ROM set; firmware and ROM images are deliberately not available to the hosted CI runner.
+
 ## Current target
 
 - OS / architecture: Windows 10/11 x64
@@ -60,7 +62,7 @@ The `Ninja` build directory is cached between runs so Ninja can reuse the genera
 ## Adding a feature
 
 1. Edit the checked-out Gearmulator source under `vendor/gearmulator`.
-2. Run the local build. The workflow skips the full test suite during this focused UI change; run existing tests when changing engine behavior.
+2. Run the local build. CI builds Standalone, VST3 and Headless CLAP and runs only the focused `hardwareDevice` regression test, not the full upstream test suite. That test does not cover ROM-backed GM startup or rendered audio; when changing the emulation path, run relevant existing engine regressions and verify the affected model with a local playback session using legally obtained ROMs rather than adding unrelated test infrastructure.
 3. Export the changes as a patch:
    ```powershell
    git -C vendor/gearmulator diff --binary > patches/0001-feature-name.patch

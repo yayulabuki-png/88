@@ -212,7 +212,7 @@
  			else
  				handleKey(g_sc88Buttons);
  		});
-@@ -363,6 +385,33 @@
+@@ -363,6 +385,34 @@
  				                              static_cast<float>(g_volumeMaximum));
  				m_processor.setOutputGain(value / static_cast<float>(g_volumeUnity));
  			});
@@ -260,7 +260,7 @@
  		else if(_model == emu88Lib::DeviceModel::Sk88Pro)
  		{
  			// The SC-88Pro faces the SK-88Pro has no switch for stay on the artwork, disabled.
-@@ -604,6 +659,9 @@
+@@ -604,6 +659,92 @@
  			// The bezel's only driven lamp, bit 0 of the board's leds(); POWER is painted on.
  			assign({"ledCmMidi"});
  			break;
@@ -431,7 +431,7 @@
  
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rml
-@@ -155,6 +155,136 @@
+@@ -155,6 +155,213 @@
  			<button id="btMv30Down" class="hit mv30Arrow" style="left: 478.667dp; top: 55dp; width: 18.667dp; height: 10dp;" title="Cursor down (Down arrow)"><div class="mv30Face mv30_down"/></button>
  		</div>
  
@@ -647,7 +647,7 @@
  		     drawn here, with the lamps of those that have one; the beat lamps and the TEMPO / VALUE dial sit on the lip. -->
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
-@@ -119,6 +119,31 @@
+@@ -119,6 +119,36 @@
  .modelSc8820 .lcd { left: 164dp; top: 28dp; width: 180dp; height: 71dp; }
  .modelMv30 .lcd { left: 162dp; top: 23dp; width: 291dp; height: 78dp; }	/* the artwork's LCD area; the dots sit inset */
  .volumeKnob { position: absolute; left: 112dp; top: 24dp; width: 28dp; height: 28dp; frames: 31; spriteprefix: knob_; decorator: image(knob_030 contain); cursor: pointer; }

@@ -155,7 +155,7 @@ namespace emu88Lib
         m_midiOutBytes.reserve(65536);
         scemu_set_midi_out(m_machine, &ScarcassBoard::midiOutThunk, this);
         scemu_boot(m_machine);
-        if(factoryReset && model != DeviceModel::Nu20b)
+        if(factoryReset)
             scemu_factory_reset(m_machine);
         if(!scemu_idle(m_machine))
             m_error = "The emulated board did not settle after boot.";

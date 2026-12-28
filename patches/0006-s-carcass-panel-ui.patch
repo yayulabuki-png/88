@@ -520,9 +520,7 @@
  .deviceSelect { left: 25dp; top: 160dp; width: 120dp; height: 24dp; }
 --- a/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
 +++ b/source/ronaldo/88emu/88emuplayer/CMakeLists.txt
-@@ -59,6 +59,12 @@
- 	${HARDWARE_SKIN_DIR}/knob.png
- 	${HARDWARE_SKIN_DIR}/cm_volume_knob.png
+@@ -61,2 +61,8 @@
  	${HARDWARE_SKIN_DIR}/value_knob.png
 +	${HARDWARE_SKIN_DIR}/jv1080_panel.png
 +	${HARDWARE_SKIN_DIR}/jv1080_lamps.png
@@ -531,5 +529,3 @@
 +	${HARDWARE_SKIN_DIR}/xv3080_panel.png
 +	${HARDWARE_SKIN_DIR}/xv3080_lamps.png
  )
- juce_add_binary_data(88emuplayer_BinaryData SOURCES ${HARDWARE_ASSETS})
- juce_add_plugin(88emuplayer

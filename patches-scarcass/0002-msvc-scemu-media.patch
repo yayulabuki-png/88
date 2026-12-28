@@ -1,0 +1,11 @@
+--- a/src/scemu/scemu.cpp
++++ b/src/scemu/scemu.cpp
+@@ -413,7 +413,7 @@
+ 		disk = nullptr;
+ 	Media media;
+ 	if (disk)
++		media = Media{ disk->block_size, disk->blocks, disk->read_only, disk->read, disk->write, disk->user,
+-		media = (Media){ disk->block_size, disk->blocks, disk->read_only, disk->read, disk->write, disk->user,
+ 		                   reinterpret_cast<const Media::Track *>(disk->tracks), disk->track_count, disk->lead_out, disk->read_audio };
+ 	m->error = drives_of(m).set_medium(drive, kind, disk ? &media : nullptr);
+ 	return m->error == nullptr;

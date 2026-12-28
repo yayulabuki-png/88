@@ -68,7 +68,7 @@
 +            }
              m_pixels.resize(static_cast<size_t>(sc88panel::kWidth) * sc88panel::kHeight);
              sc88panel::renderOverlay(m_pixels.data(), _snapshot.ddRam.data(), _snapshot.cgRam.data(),
-@@ -168,5 +168,43 @@
+@@ -168,5 +168,45 @@
              return kNoGraphic;
          }
  

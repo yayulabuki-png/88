@@ -1,6 +1,6 @@
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorSettings.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorSettings.cpp
-@@ -49,8 +49,17 @@
+@@ -49,7 +49,18 @@
      void Editor::setGuiScale(const int _percent)
      {
 +        const auto model = m_processor.deviceModel();
@@ -22,7 +22,7 @@
          m_processor.config().saveIfNeeded();
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
-@@ -241,6 +241,7 @@
+@@ -241,4 +241,5 @@
              updateLeds(0);
          }
 +        setGuiScale(m_processor.config().getIntValue("scale", 100));
@@ -57,7 +57,7 @@
 +            m_model = _model;
              const auto geometry = geometryFor(_model, _screen);
              m_style = geometry.style;
-@@ -73,6 +74,12 @@
+@@ -73,4 +73,10 @@
              if(_snapshot.type != emu88Lib::HardwareDevice::DisplaySnapshot::Type::Character)
                  return;
 +            if(m_model == emu88Lib::DeviceModel::Nu10b || m_model == emu88Lib::DeviceModel::Miig5)
@@ -68,7 +68,7 @@
 +            }
              m_pixels.resize(static_cast<size_t>(sc88panel::kWidth) * sc88panel::kHeight);
              sc88panel::renderOverlay(m_pixels.data(), _snapshot.ddRam.data(), _snapshot.cgRam.data(),
-@@ -168,6 +175,35 @@
+@@ -168,5 +168,43 @@
              return kNoGraphic;
          }
  
@@ -112,7 +112,7 @@
 +
          // The glass with its unlit dots, the lit dots of _mono (_width x _height, row major; null leaves
          // them all unlit), then the window's shadow over everything.
-@@ -341,6 +377,7 @@
+@@ -341,5 +341,6 @@
          int m_graphicHeight = 0;
          GraphicStyle m_style = kSc8850Style;
          std::vector<uint32_t> m_pixels;
@@ -126,7 +126,7 @@
 +        <button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
-@@ -494,18 +494,19 @@
+@@ -494,23 +494,27 @@
  .modelJv1080 .panel, .modelJv2080 .panel, .modelXv3080 .panel { width: 612dp; height: 111.8dp; }
  .scarcassPanel { display: none; position: absolute; left: 0dp; top: 0dp; width: 612dp; height: 111.8dp; }
 -.modelJv1080 .scarcassPanel, .modelJv2080 .scarcassPanel, .modelXv3080 .scarcassPanel { display: block; }

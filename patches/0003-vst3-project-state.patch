@@ -1,0 +1,146 @@
+diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
+--- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
++++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
+@@ -66,8 +66,8 @@
+ 		int getCurrentProgram() override { return 0; }
+ 		void setCurrentProgram(int) override {}
+ 		const juce::String getProgramName(int) override { return {}; }
+ 		void changeProgramName(int, const juce::String&) override {}
+-		void getStateInformation(juce::MemoryBlock& _destination) override { _destination.reset(); }
+-		void setStateInformation(const void*, int) override {}
++		void getStateInformation(juce::MemoryBlock& _destination) override;
++		void setStateInformation(const void* _data, int _sizeInBytes) override;
+ 
+ 		emu88Lib::HardwareDevice* hardware() const { return m_device.get(); }
+ 		jucePlayer::MidiPlayer& midiPlayer() { return m_midiPlayer; }
+diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
+--- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
++++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
+@@ -8,6 +8,7 @@
+ #include "88lib/rom/romloader.h"
+ 
++#include "baseLib/binarystream.h"
+ #include "baseLib/filesystem.h"
+ #include "baseLib/md5.h"
+ 
+@@ -603,6 +604,102 @@
+ 		m_config = &_config;
+ 	}
+ 
++	void Processor::getStateInformation(juce::MemoryBlock& _destination)
++	{
++		baseLib::BinaryStream stream;
++		{
++			baseLib::ChunkWriter chunk(stream, "88ST", 1);
++			stream.write(static_cast<int32_t>(m_deviceModel));
++			stream.write(m_outputGain.load(std::memory_order_relaxed));
++			stream.write(static_cast<uint8_t>(m_limiterEnabled.load(std::memory_order_relaxed)));
++			stream.write(static_cast<uint8_t>(resamplerMode()));
++			stream.write(static_cast<uint8_t>(m_analogOutputMode));
++			stream.write(static_cast<uint8_t>(m_reverseOutputChannels.load(std::memory_order_relaxed)));
++			const auto boot = bootOptions();
++			stream.write(static_cast<uint8_t>(boot.factoryReset));
++			stream.write(static_cast<uint8_t>(boot.fastBoot));
++			stream.write(cardPath(CardSlot::Pcm));
++			stream.write(cardPath(CardSlot::Style));
++			stream.write(static_cast<uint32_t>(styleCardIndex()));
++
++			std::vector<uint8_t> deviceState;
++			if(m_engine)
++				(void)m_engine->getState(deviceState, synthLib::StateTypeGlobal);
++			stream.write(deviceState);
++		}
++
++		std::vector<uint8_t> data;
++		stream.toVector(data);
++		_destination.replaceWith(data.data(), data.size());
++	}
++
++	void Processor::setStateInformation(const void* _data, const int _sizeInBytes)
++	{
++		// Host state is untrusted input; reject empty or implausibly large chunks before parsing.
++		constexpr int maximumStateSize = 64 * 1024 * 1024;
++		if(!_data || _sizeInBytes <= 0 || _sizeInBytes > maximumStateSize)
++			return;
++
++		try
++		{
++			const auto* begin = static_cast<const uint8_t*>(_data);
++			std::vector<uint8_t> data(begin, begin + _sizeInBytes);
++			baseLib::BinaryStream stream(data);
++			baseLib::ChunkReader reader(stream);
++			reader.add("88ST", 1, [this](baseLib::BinaryStream& state, uint32_t)
++			{
++				const auto savedModel = state.read<int32_t>();
++				const auto savedGain = state.read<float>();
++				const auto savedLimiter = state.read<uint8_t>() != 0;
++				const auto savedResampler = state.read<uint8_t>();
++				const auto savedAnalogMode = state.read<uint8_t>();
++				const auto savedReverseChannels = state.read<uint8_t>() != 0;
++				const auto savedFactoryReset = state.read<uint8_t>() != 0;
++				const auto savedFastBoot = state.read<uint8_t>() != 0;
++				const auto savedPcmCard = state.readString();
++				const auto savedStyleCard = state.readString();
++				const auto savedStyleIndex = state.read<uint32_t>();
++				std::vector<uint8_t> deviceState;
++				state.read(deviceState);
++
++				if(!emu88Lib::isDeviceModelValue(static_cast<uint32_t>(savedModel)) ||
++				   savedGain < kMinimumOutputGain || savedGain > kMaximumOutputGain ||
++				   savedResampler >= static_cast<uint8_t>(synthLib::Resampler::Mode::Count) ||
++				   !emu88Lib::isAnalogOutputModeValue(savedAnalogMode))
++					return;
++
++				bool cardChanged = false;
++				auto restoreCard = [this, &cardChanged](const CardSlot slot, const std::string& path)
++				{
++					if(path == cardPath(slot) || (!path.empty() && !juce::File(path).existsAsFile()))
++						return;
++					std::string error;
++					if(setCardPath(slot, path, error))
++						cardChanged = true;
++				};
++				restoreCard(CardSlot::Pcm, savedPcmCard);
++				restoreCard(CardSlot::Style, savedStyleCard);
++				const auto previousStyleIndex = styleCardIndex();
++				const bool styleIndexChanged = savedStyleIndex != previousStyleIndex &&
++					setStyleCardIndex(savedStyleIndex);
++
++				const auto model = static_cast<emu88Lib::DeviceModel>(savedModel);
++				if(model != m_deviceModel)
++				{
++					if(!setDeviceModel(model))
++						return;
++				}
++				else if(cardChanged || styleIndexChanged)
++				{
++					if(!restartDevice())
++						return;
++				}
++
++				setOutputGain(savedGain);
++				setOutputLimiterEnabled(savedLimiter);
++				setResamplerMode(static_cast<synthLib::Resampler::Mode>(savedResampler));
++				setAnalogOutputMode(static_cast<emu88Lib::AnalogOutputMode>(savedAnalogMode));
++				setReverseOutputChannels(savedReverseChannels);
++				auto boot = bootOptions();
++				boot.factoryReset = savedFactoryReset;
++				boot.fastBoot = savedFastBoot;
++				setBootOptions(boot);
++
++				if(m_engine && !deviceState.empty())
++					(void)m_engine->setState(deviceState);
++			});
++
++			if(!reader.tryRead() || reader.numRead() == 0)
++				return;
++		}
++		catch(const std::exception&)
++		{
++			// Ignore malformed or incompatible host state and keep the current device running.
++		}
++	}
++
+ 	bool Processor::isBusesLayoutSupported(const BusesLayout& _layouts) const
+ 	{
+ 		return _layouts.getMainInputChannelSet().isDisabled() &&

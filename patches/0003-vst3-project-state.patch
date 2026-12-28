@@ -1,7 +1,7 @@
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.h
-@@ -66,8 +66,8 @@
+@@ -66,9 +66,9 @@
  		int getCurrentProgram() override { return 0; }
  		void setCurrentProgram(int) override {}
  		const juce::String getProgramName(int) override { return {}; }
@@ -16,14 +16,16 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
-@@ -8,6 +8,7 @@
+@@ -8,5 +8,6 @@
  #include "88lib/rom/romloader.h"
  
++#include <exception>
++
 +#include "baseLib/binarystream.h"
  #include "baseLib/filesystem.h"
  #include "baseLib/md5.h"
  
-@@ -603,6 +604,102 @@
+@@ -603,6 +604,120 @@
  		m_config = &_config;
  	}
  
@@ -106,7 +108,19 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronald
 +				const bool styleIndexChanged = savedStyleIndex != previousStyleIndex &&
 +					setStyleCardIndex(savedStyleIndex);
 +
++				setOutputGain(savedGain);
++				setOutputLimiterEnabled(savedLimiter);
++				setResamplerMode(static_cast<synthLib::Resampler::Mode>(savedResampler));
++				setAnalogOutputMode(static_cast<emu88Lib::AnalogOutputMode>(savedAnalogMode));
++				setReverseOutputChannels(savedReverseChannels);
++				auto boot = bootOptions();
++				boot.factoryReset = savedFactoryReset;
++				boot.fastBoot = savedFastBoot;
++				setBootOptions(boot);
++
 +				const auto model = static_cast<emu88Lib::DeviceModel>(savedModel);
++				if(!isModelAvailable(model))
++					return;
 +				if(model != m_deviceModel)
 +				{
 +					if(!setDeviceModel(model))
@@ -117,16 +131,6 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronald
 +					if(!restartDevice())
 +						return;
 +				}
-+
-+				setOutputGain(savedGain);
-+				setOutputLimiterEnabled(savedLimiter);
-+				setResamplerMode(static_cast<synthLib::Resampler::Mode>(savedResampler));
-+				setAnalogOutputMode(static_cast<emu88Lib::AnalogOutputMode>(savedAnalogMode));
-+				setReverseOutputChannels(savedReverseChannels);
-+				auto boot = bootOptions();
-+				boot.factoryReset = savedFactoryReset;
-+				boot.fastBoot = savedFastBoot;
-+				setBootOptions(boot);
 +
 +				if(m_engine && !deviceState.empty())
 +					(void)m_engine->setState(deviceState);

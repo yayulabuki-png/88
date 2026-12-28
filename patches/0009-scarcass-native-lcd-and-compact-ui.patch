@@ -128,7 +128,7 @@
 +        <button id="btDeviceSelect" class="hit deviceSelect" title="Select device">SELECT DEVICE</button>
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
-@@ -494,23 +494,27 @@
+@@ -494,23 +494,25 @@
  .modelJv1080 .panel, .modelJv2080 .panel, .modelXv3080 .panel { width: 612dp; height: 111.8dp; }
  .scarcassPanel { display: none; position: absolute; left: 0dp; top: 0dp; width: 612dp; height: 111.8dp; }
 -.modelJv1080 .scarcassPanel, .modelJv2080 .scarcassPanel, .modelXv3080 .scarcassPanel { display: block; }
@@ -150,9 +150,7 @@
 -.modelJv1080 .playerToggle, .modelJv2080 .playerToggle, .modelXv3080 .playerToggle { left: 481dp; }
 -.modelJv1080 .playerStop, .modelJv2080 .playerStop, .modelXv3080 .playerStop { left: 508dp; }
 -.modelJv1080 .deviceSelect, .modelJv2080 .deviceSelect, .modelXv3080 .deviceSelect { left: 478dp; top: 151dp; width: 126dp; }
-+.modelJv1080 #playlist, .modelJv2080 #playlist, .modelXv3080 #playlist,
-+.modelJv1080 .playlistAdd, .modelJv2080 .playlistAdd, .modelXv3080 .playlistAdd,
-+.modelJv1080 .playerButton, .modelJv2080 .playerButton, .modelXv3080 .playerButton { display: none; }
++.playlist, .playlistAdd, .playerButton { display: none; }
 +.modelJv1080 .deviceSelect, .modelJv2080 .deviceSelect, .modelXv3080 .deviceSelect {
 +    left: 472dp; top: 116dp; width: 128dp; height: 22dp;
 +    background-color: #25282d; border: 1dp #77818a; border-radius: 3dp;
@@ -165,3 +163,8 @@
  .scarcassValue:hover { box-shadow: 0dp 0dp 2dp #ffad5c; }
  .scarcassMidiLed { position: absolute; border-radius: 2dp; background-color: #163321; pointer-events: none; }
  .scarcassMidiLed.on { background-color: #4cff5c; box-shadow: 0dp 0dp 2dp #4cff5c; }
+--- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
++++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
+@@ -124,1 +124,1 @@
+-.deviceSelect { left: 25dp; top: 160dp; width: 120dp; height: 24dp; }
++.deviceSelect { left: 25dp; top: 160dp; width: 120dp; height: 24dp; color: transparent; }

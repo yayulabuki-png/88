@@ -178,73 +178,24 @@
  		else if(m_mv30) m_heldFrame = m_mv30->renderSample();
  		else if(m_proe) m_heldFrame = m_proe->renderSample();
  		++m_renderedSamples;
-@@ -628,7 +590,69 @@
+@@ -628,7 +590,19 @@
  	{
  		DisplaySnapshot next;
  		auto& first = next.screens[0];
 +		if(m_scarcass)
 +		{
 +			next.leds = m_scarcass->leds();
-+			const auto kind = m_scarcass->displayKind();
-+			if(kind == SCEMU_DISPLAY_GRAPHIC)
++			int width = 0, height = 0;
++			if(m_scarcass->renderGlass(false, first.rgba, width, height))
 +			{
-+				int width = 0, height = 0;
-+				if(m_scarcass->bitmap(first.mono, width, height))
-+				{
-+					first.type = DisplaySnapshot::Type::Graphic;
-+					first.width = static_cast<uint16_t>(width);
-+					first.height = static_cast<uint16_t>(height);
-+					first.displayOn = m_scarcass->backlight();
-+				}
-+			}
-+			else if(kind == SCEMU_DISPLAY_CHARACTER)
-+			{
-+				const auto* lcd = m_scarcass->lcd();
-+				if(lcd)
-+				{
-+					const unsigned columns = 24;
-+					const unsigned glyphHeight = m_model == DeviceModel::Nu10b ? 8u : 9u;
-+					first.type = DisplaySnapshot::Type::Graphic;
-+					first.width = static_cast<uint16_t>(columns * 10u);
-+					first.height = static_cast<uint16_t>(glyphHeight * 2u);
-+					first.displayOn = lcd->display_on && m_scarcass->backlight();
-+					first.mono.assign(static_cast<size_t>(first.width) * first.height, 0);
-+					for(unsigned line = 0; line < 2; ++line)
-+						for(unsigned column = 0; column < columns; ++column)
-+						{
-+							const unsigned ddram = line * 40u + ((column + lcd->display_shift) % 40u);
-+							const uint8_t character = lcd->ddram[ddram];
-+							const uint8_t* glyph = nullptr;
-+							std::array<uint8_t, 8> custom{};
-+							if(character < 16)
-+							{
-+								const unsigned glyphIndex = static_cast<unsigned>(character & 7u) * 8u;
-+								for(unsigned row = 0; row < 8; ++row)
-+									custom[row] = lcd->cgram[glyphIndex + row];
-+								glyph = custom.data();
-+							}
-+							else
-+								glyph = hwLib::getCharacterData(character);
-+							if(!glyph)
-+								continue;
-+							for(unsigned y = 0; y < 8; ++y)
-+								for(unsigned x = 0; x < 5; ++x)
-+									if((glyph[y] >> (4u - x)) & 1u)
-+									{
-+										const size_t px = (line * glyphHeight + y) * first.width + column * 10u + x * 2u;
-+										first.mono[px] = 255;
-+										first.mono[px + 1] = 255;
-+										}
-+						}
-+					char line1[41] = {}, line2[41] = {};
-+					m_scarcass->lcdText(line1, line2);
-+					first.text.emplace_back(line1, line1 + columns);
-+					first.text.emplace_back(line2, line2 + columns);
-+					m_scarcass->acknowledgeLcd();
-+				}
++				first.type = DisplaySnapshot::Type::Graphic;
++				first.width = static_cast<uint16_t>(width);
++				first.height = static_cast<uint16_t>(height);
++				// The RGBA texture already contains the correct display and backlight state.
++				first.displayOn = true;
 +			}
 +		}
-+		else if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
+++		else if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
 -		if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
  		{
  			// The SC-880's 136 x 34 dot matrix; it has no character controller to hand over.
@@ -284,3 +235,8 @@
 +target_include_directories(88lib PUBLIC "${SCARCASS_PROJECT_ROOT}/src")
 +target_link_libraries(88lib PUBLIC scarcass_three_models)
 
+--- a/source/ronaldo/88emu/88lib/hardwareDevice.h
++++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
+@@ -64,1 +64,2 @@
+ 				std::vector<uint8_t> mono;
++				std::vector<uint8_t> rgba; // Native s-carcass glass, row-major RGBA.

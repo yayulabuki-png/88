@@ -49,7 +49,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/assets/emu88PlayerSettings.rml b/s
  				<div class="hardwareSettingsSectionLabel">Audio device</div>
  				<div class="hardwareFormGrid">
  					<div class="hardwareField"><label>Driver</label><combo id="audioDeviceType" popup="window"/></div>
-@@ -123,5 +125,6 @@
+@@ -124,6 +126,7 @@
  				<div class="hardwareFormGrid hardwareFormList">
  					<div class="hardwareField"><label>Analog Output Emulation</label><combo id="analogOutputMode" popup="window"/></div>
  				</div>

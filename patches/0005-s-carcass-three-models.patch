@@ -178,7 +178,7 @@
  		else if(m_mv30) m_heldFrame = m_mv30->renderSample();
  		else if(m_proe) m_heldFrame = m_proe->renderSample();
  		++m_renderedSamples;
-@@ -628,7 +590,19 @@
+@@ -628,7 +590,20 @@
  	{
  		DisplaySnapshot next;
  		auto& first = next.screens[0];
@@ -234,7 +234,6 @@
 +target_sources(88lib PRIVATE "${SCARCASS_PROJECT_ROOT}/src/scarcass/ScarcassBoard.cpp")
 +target_include_directories(88lib PUBLIC "${SCARCASS_PROJECT_ROOT}/src")
 +target_link_libraries(88lib PUBLIC scarcass_three_models)
-
 --- a/source/ronaldo/88emu/88lib/hardwareDevice.h
 +++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
 @@ -64,1 +64,2 @@

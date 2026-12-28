@@ -16,7 +16,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.h b/source/ronaldo/
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
-@@ -8,5 +8,6 @@
+@@ -8,5 +8,8 @@
  #include "88lib/rom/romloader.h"
  
 +#include <exception>
@@ -25,7 +25,7 @@ diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronald
  #include "baseLib/filesystem.h"
  #include "baseLib/md5.h"
  
-@@ -603,6 +604,120 @@
+@@ -605,6 +608,122 @@
  		m_config = &_config;
  	}
  

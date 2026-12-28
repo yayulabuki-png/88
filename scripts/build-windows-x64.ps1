@@ -177,6 +177,8 @@ $ConfigureArguments = @(
  
 $Sccache = Get-Command sccache -ErrorAction SilentlyContinue
 if ($Sccache) {
+    # Long MSVC translation units can exceed sccache's default 10-minute idle timeout.
+    $env:SCCACHE_IDLE_TIMEOUT = "0"
     Write-Host "Compiler cache: $($Sccache.Source)"
     Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--version") -Description "Check sccache"
     Invoke-CheckedCommand -FilePath $Sccache.Source -ArgumentList @("--start-server") -Description "Start compiler cache server"

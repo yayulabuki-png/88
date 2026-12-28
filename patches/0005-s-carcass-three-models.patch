@@ -1,0 +1,316 @@
+--- a/source/ronaldo/88emu/88lib/hardwareDevice.h
++++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
+@@ -30,6 +30,7 @@
+ 	class Nu10b;
+ 	class Nu20b;
+ 	class Miig5;
++	class ScarcassBoard;
+ 	class Mv30;
+ 	class ProE;
+ 
+@@ -168,9 +169,7 @@
+ 		std::unique_ptr<LaBoard> m_la;
+ 		std::unique_ptr<Cm64> m_cm64;
+ 		std::unique_ptr<Sc55Board> m_sc55;
++		std::unique_ptr<ScarcassBoard> m_scarcass;
+-		std::unique_ptr<Nu10b> m_nu10b;
+-		std::unique_ptr<Nu20b> m_nu20b;
+-		std::unique_ptr<Miig5> m_miig5;
+ 		std::unique_ptr<Mv30> m_mv30;
+ 		std::unique_ptr<ProE> m_proe;
+ 		std::unique_ptr<synthLib::MidiRateLimiter> m_sc55MidiIn;
+--- a/source/ronaldo/88emu/88lib/hardwareDevice.cpp
++++ b/source/ronaldo/88emu/88lib/hardwareDevice.cpp
+@@ -12,6 +12,7 @@
+ #include "88lib/boards/nu10b.h"
+ #include "88lib/boards/nu20b.h"
+ #include "88lib/boards/proe.h"
++#include "scarcass/ScarcassBoard.h"
+ #include "hardwareLib/lcdfonts.h"
+ #include "88lib/boards/sc55Board.h"
+ #include "88lib/boards/sc88pro.h"
+@@ -203,43 +204,13 @@
+ 			break;
+ 		}
+ 		case DeviceModel::Nu10b:
+-		{
+-			const auto inventory = RomLoader::scan();
+-			std::vector<uint8_t> cpu, program;
+-			std::array<std::vector<uint8_t>, WaveRom::ChipCount> chips;
+-			if(!inventory.read(cpu, RomDevice::Nu10b, RomSlot::Internal) ||
+-				!inventory.read(program, RomDevice::Nu10b, RomSlot::Program)) break;
+-			bool waves = true;
+-			for(uint8_t chip = 0; chip < chips.size(); ++chip)
+-				waves = waves && inventory.read(chips[chip], RomDevice::Nu10b, RomSlot::Wave, chip);
+-			if(!waves) break;
+-			// Four 2 MiB chips wired like the SC-88's, so the same de-scramble applies.
+-			m_nu10b = std::make_unique<Nu10b>(cpu, program, WaveRom(chips).takeData(), factoryReset);
+-			break;
+-		}
+ 		case DeviceModel::Nu20b:
+-		{
+-			const auto inventory = RomLoader::scan();
+-			std::vector<uint8_t> cpu, program;
+-			std::array<std::vector<uint8_t>, WaveRom::ChipCount> chips;
+-			if(!inventory.read(cpu, RomDevice::Nu20b, RomSlot::Internal) ||
+-				!inventory.read(program, RomDevice::Nu20b, RomSlot::Program)) break;
+-			bool waves = true;
+-			for(uint8_t chip = 0; chip < chips.size(); ++chip)
+-				waves = waves && inventory.read(chips[chip], RomDevice::Nu20b, RomSlot::Wave, chip);
+-			if(!waves) break;
+-			// The JV-1080's four wave ROMs.
+-			m_nu20b = std::make_unique<Nu20b>(cpu, program, WaveRom(chips).takeData(), factoryReset);
+-			break;
+-		}
+ 		case DeviceModel::Miig5:
+ 		{
++			// Keep 88emu's ROM inventory and its composite/alias resolution; s-carcass
++			// provides the actual board hardware for these three models.
+ 			const auto inventory = RomLoader::scan();
++			m_scarcass = std::make_unique<ScarcassBoard>(m_model, inventory, factoryReset);
+-			std::vector<uint8_t> cpu, program, wave;
+-			if(!inventory.read(cpu, RomDevice::Miig5, RomSlot::Internal) ||
+-				!inventory.read(program, RomDevice::Miig5, RomSlot::Program) ||
+-				!inventory.read(wave, RomDevice::Miig5, RomSlot::Wave)) break;
+-			m_miig5 = std::make_unique<Miig5>(cpu, program, std::move(wave), factoryReset);
+ 			break;
+ 		}
+ 		}
+@@ -269,6 +240,7 @@
+ 			else if(m_sc55) m_sc55->setButtons(buttons);
+ 			else if(m_la) m_la->setButtons(buttons);
+ 			else if(m_cm64) m_cm64->setButtons(buttons);
++			else if(m_scarcass) m_scarcass->setButtons(_boot.initialPanelButtons);
+ 			else if(m_proe) m_proe->setButtons(_boot.initialPanelButtons);
+ 		}
+ 
+@@ -337,9 +309,7 @@
+ 		if(m_la) return static_cast<float>(LaBoard::SampleRate);
+ 		if(m_cm64) return static_cast<float>(Cm64::SampleRate);
+ 		if(m_sc55) return static_cast<float>(m_sc55->sampleRate());
++		if(m_scarcass) return static_cast<float>(m_scarcass->sampleRate());
+-		if(m_nu10b) return static_cast<float>(Nu10b::SampleRate);
+-		if(m_nu20b) return static_cast<float>(Nu20b::SampleRate);
+-		if(m_miig5) return static_cast<float>(Miig5::SampleRate);
+ 		if(m_mv30) return static_cast<float>(Mv30::SampleRate);
+ 		if(m_proe) return static_cast<float>(ProE::SampleRate);
+ 		return static_cast<float>(g_sampleRate);
+@@ -353,9 +323,7 @@
+ 		if(m_la) return LaBoard::CpuClock;
+ 		if(m_cm64) return LaBoard::CpuClock;
+ 		if(m_sc55) return m_sc55->cpuClockHz();
++		if(m_scarcass) return m_scarcass->cpuClockHz();
+-		if(m_nu10b) return Nu10b::CpuClockHz;
+-		if(m_nu20b) return Nu20b::CpuClockHz;
+-		if(m_miig5) return Miig5::CpuClockHz;
+ 		if(m_mv30) return Mv30::CpuClock;
+ 		if(m_proe) return ProE::CpuClock;
+ 		return g_cpuClockHz;
+@@ -366,8 +334,7 @@
+ 		return (m_sc88 && m_sc88->isValid()) || (m_sc88Pro && m_sc88Pro->isValid()) ||
+ 		       (m_sc8850 && m_sc8850->isValid()) || (m_sc8820 && m_sc8820->isValid()) || (m_cm32p && m_cm32p->isValid()) ||
+ 		       (m_la && m_la->isValid()) || (m_cm64 && m_cm64->isValid()) ||
++		       (m_sc55 && m_sc55->isValid()) || (m_scarcass && m_scarcass->isValid()) ||
+-		       (m_sc55 && m_sc55->isValid()) || (m_nu10b && m_nu10b->isValid()) || (m_nu20b && m_nu20b->isValid()) ||
+-		       (m_miig5 && m_miig5->isValid()) ||
+ 		       (m_mv30 && m_mv30->isValid()) || (m_proe && m_proe->isValid());
+ 	}
+ 
+@@ -446,12 +413,8 @@
+ 			m_sc88->addMidiEvent(_event, _event.port);
+ 		else if(m_sc55MidiIn)
+ 			m_sc55MidiIn->write(synthLib::SMidiEvent(_event));
++		else if(m_scarcass)
++			m_scarcass->addMidiEvent(_event);
+-		else if(m_nu10b)
+-			m_nu10b->addMidiEvent(_event);
+-		else if(m_nu20b)
+-			m_nu20b->addMidiEvent(_event);
+-		else if(m_miig5)
+-			m_miig5->addMidiEvent(_event);
+ 		else if(m_mv30)
+ 			m_mv30->addMidiEvent(_event);
+ 		else if(m_proe)
+@@ -525,12 +488,8 @@
+ 				_midiOut.emplace_back(std::move(event));
+ 			}
+ 		}
++		else if(m_scarcass)
++			m_scarcass->readMidiOut(_midiOut);
+-		else if(m_nu10b)
+-			m_nu10b->readMidiOut(_midiOut);
+-		else if(m_nu20b)
+-			m_nu20b->readMidiOut(_midiOut);
+-		else if(m_miig5)
+-			m_miig5->readMidiOut(_midiOut);
+ 		else if(m_mv30)
+ 			m_mv30->readMidiOut(_midiOut);
+ 		else if(m_proe)
+@@ -565,6 +524,7 @@
+ 			else if(m_sc55) m_sc55->setButtons(buttons);
+ 			else if(m_la) m_la->setButtons(buttons);
+ 			else if(m_cm64) m_cm64->setButtons(buttons);
++			else if(m_scarcass) m_scarcass->setButtons(command.wide);
+ 			else if(m_proe) m_proe->setButtons(command.wide);
+ 			m_nextPanelCommandSample = m_renderedSamples + g_minimumPanelEdgeSamples;
+ 		}
+@@ -594,6 +554,10 @@
+ 		{
+ 			m_mv30->turnDial(command.value);
+ 		}
++		else if(m_scarcass)
++		{
++			m_scarcass->turnDial(std::clamp(command.value, -64, 64));
++		}
+ 		else if(m_proe)
+ 		{
+ 			m_proe->turnDial(std::clamp(command.value, -64, 64));
+@@ -616,9 +580,7 @@
+ 		else if(m_sc88Pro) m_heldFrame = m_sc88Pro->renderSample();
+ 		else if(m_sc88) m_heldFrame = m_sc88->renderSample();
+ 		else if(m_sc55) m_heldFrame = m_sc55->renderSample();
++		else if(m_scarcass) m_heldFrame = m_scarcass->renderSample();
+-		else if(m_nu10b) m_heldFrame = m_nu10b->renderSample();
+-		else if(m_nu20b) m_heldFrame = m_nu20b->renderSample();
+-		else if(m_miig5) m_heldFrame = m_miig5->renderSample();
+ 		else if(m_mv30) m_heldFrame = m_mv30->renderSample();
+ 		else if(m_proe) m_heldFrame = m_proe->renderSample();
+ 		++m_renderedSamples;
+@@ -628,7 +590,69 @@
+ 	{
+ 		DisplaySnapshot next;
+ 		auto& first = next.screens[0];
++		if(m_scarcass)
++		{
++			next.leds = m_scarcass->leds();
++			const auto kind = m_scarcass->displayKind();
++			if(kind == SCEMU_DISPLAY_GRAPHIC)
++			{
++				int width = 0, height = 0;
++				if(m_scarcass->bitmap(first.mono, width, height))
++				{
++					first.type = DisplaySnapshot::Type::Graphic;
++					first.width = static_cast<uint16_t>(width);
++					first.height = static_cast<uint16_t>(height);
++					first.displayOn = m_scarcass->backlight();
++				}
++			}
++			else if(kind == SCEMU_DISPLAY_CHARACTER)
++			{
++				const auto* lcd = m_scarcass->lcd();
++				if(lcd)
++				{
++					const unsigned columns = 24;
++					const unsigned glyphHeight = m_model == DeviceModel::Nu10b ? 8u : 9u;
++					first.type = DisplaySnapshot::Type::Graphic;
++					first.width = static_cast<uint16_t>(columns * 10u);
++					first.height = static_cast<uint16_t>(glyphHeight * 2u);
++					first.displayOn = lcd->display_on && m_scarcass->backlight();
++					first.mono.assign(static_cast<size_t>(first.width) * first.height, 0);
++					for(unsigned line = 0; line < 2; ++line)
++						for(unsigned column = 0; column < columns; ++column)
++						{
++							const unsigned ddram = line * 40u + ((column + lcd->display_shift) % 40u);
++							const uint8_t character = lcd->ddram[ddram];
++							const uint8_t* glyph = nullptr;
++							std::array<uint8_t, 8> custom{};
++							if(character < 16)
++							{
++								const unsigned glyphIndex = static_cast<unsigned>(character & 7u) * 8u;
++								for(unsigned row = 0; row < 8; ++row)
++									custom[row] = lcd->cgram[glyphIndex + row];
++								glyph = custom.data();
++							}
++							else
++								glyph = hwLib::getCharacterData(character);
++							if(!glyph)
++								continue;
++							for(unsigned y = 0; y < 8; ++y)
++								for(unsigned x = 0; x < 5; ++x)
++									if((glyph[y] >> (4u - x)) & 1u)
++									{
++										const size_t px = (line * glyphHeight + y) * first.width + column * 10u + x * 2u;
++										first.mono[px] = 255;
++										first.mono[px + 1] = 255;
++										}
++						}
++					char line1[41] = {}, line2[41] = {};
++					m_scarcass->lcdText(line1, line2);
++					first.text.emplace_back(line1, line1 + columns);
++					first.text.emplace_back(line2, line2 + columns);
++					m_scarcass->acknowledgeLcd();
++				}
++			}
++		}
++		else if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
+-		if(m_sc88Pro && m_sc88Pro->hasGraphicLcd())
+ 		{
+ 			// The SC-880's 136 x 34 dot matrix; it has no character controller to hand over.
+ 			const auto& lcd = m_sc88Pro->graphicLcd();
+@@ -800,9 +824,6 @@
+ 		if(m_cm32p) m_cm32p->transportDiscontinuity(m_transportGeneration);
+ 		if(m_la) m_la->transportDiscontinuity(m_transportGeneration);
+ 		if(m_cm64) m_cm64->transportDiscontinuity(m_transportGeneration);
+-		if(m_nu10b) m_nu10b->transportDiscontinuity(m_transportGeneration);
+-		if(m_nu20b) m_nu20b->transportDiscontinuity(m_transportGeneration);
+-		if(m_miig5) m_miig5->transportDiscontinuity(m_transportGeneration);
+ 		if(m_mv30) m_mv30->transportDiscontinuity(m_transportGeneration);
+ 		if(m_proe) m_proe->transportDiscontinuity(m_transportGeneration);
+ 		silenceActiveChannels();
+--- a/source/ronaldo/88emu/88lib/CMakeLists.txt
++++ b/source/ronaldo/88emu/88lib/CMakeLists.txt
+@@ -62,6 +62,18 @@
+ 
+ target_compile_definitions(88lib PRIVATE EMU88_VERSION_STRING="${CMAKE_PROJECT_VERSION}")
+ 
++# Isolated s-carcass integration: only JV-1080, JV-2080 and XV-3080 are registered.
++if(NOT SCARCASS_PROJECT_ROOT)
++	message(FATAL_ERROR "SCARCASS_PROJECT_ROOT must point to the 88emu project checkout")
++endif()
++set(SCARCASS_ROOT "${SCARCASS_PROJECT_ROOT}/vendor/s-carcass")
++set(SCARCASS_THIRDPARTY "${SCARCASS_ROOT}/thirdparty")
++add_subdirectory("${SCARCASS_PROJECT_ROOT}/src/scarcass" "${CMAKE_CURRENT_BINARY_DIR}/scarcass")
++target_sources(88lib PRIVATE "${SCARCASS_PROJECT_ROOT}/src/scarcass/ScarcassBoard.cpp")
++target_include_directories(88lib PUBLIC "${SCARCASS_PROJECT_ROOT}/src")
++target_link_libraries(88lib PUBLIC scarcass_three_models)
++
++
+ target_include_directories(88lib
+ 	PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_CURRENT_SOURCE_DIR}/../..
+ )
+--- a/source/ronaldo/88emu/88lib/deviceModel.h
++++ b/source/ronaldo/88emu/88lib/deviceModel.h
+@@ -225,9 +225,9 @@
+ 
+ 	// Modules that run in their GM mode and nothing else: construction sets them up, and they
+ 	// have no panel or display here.
++	constexpr bool isGmModuleModel(const DeviceModel)
+-	constexpr bool isGmModuleModel(const DeviceModel _model)
+ 	{
++		return false;
+-		return _model == DeviceModel::Nu10b || _model == DeviceModel::Nu20b || _model == DeviceModel::Miig5;
+ 	}
+ 
+ 	// The CM-32L's display is a service screen the case has no window for: the firmware
+--- a/source/ronaldo/88emu/88lib/deviceModel.cpp
++++ b/source/ronaldo/88emu/88lib/deviceModel.cpp
+@@ -29,8 +29,8 @@
+ 			{"SCC-1A", "scc1a", 1},
+ 			{"CM-64", "cm64", 1},
+ 			{"CM-32L", "cm32l", 1},
++			{"JV-1080", "nu10b", 1},
++			{"XV-3080", "miig5", 1},
+-			{"JV-1080 (GM mode)", "nu10b", 1},
+-			{"XV-3080 (GM mode)", "miig5", 1},
+ 			{"MT-32 1.x (experimental)", "mt321x", 1},
+ 			{"MT-32 2.x", "mt322x", 1},
+ 			{"CM-32LN (experimental)", "cm32ln", 1},
+@@ -38,7 +38,7 @@
+ 			{"SK-88Pro", "sk88pro", 2},
+ 			{"SC-880", "sc880", 2},
+ 			{"PRO-E", "proe", 1},
++			{"JV-2080", "nu20b", 1},
+-			{"JV-2080 (GM mode)", "nu20b", 1},
+ 		}};
+ 	}
+ 

@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Check out this project
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Check out Gearmulator (pinned upstream)
         uses: actions/checkout@v4
@@ -42,16 +44,19 @@ jobs:
         shell: pwsh
         run: |
           $sha = git -C vendor/gearmulator rev-parse HEAD
+          $scarcassSha = git -C vendor/s-carcass rev-parse HEAD
           "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "scarcass_sha=$scarcassSha" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "Gearmulator upstream commit: $sha" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "s-carcass integration commit: $scarcassSha (JV-1080 / JV-2080 / XV-3080 only)" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Restore incremental CMake build cache
         uses: actions/cache@v4
         with:
           path: vendor/gearmulator/build-88emu-win64
-          key: 88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ hashFiles('patches/*.patch') }}
+          key: 88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-${{ hashFiles('patches/*.patch') }}
           restore-keys: |
-            88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-
+            88emu-win64-Windows-msvc-${{ steps.upstream.outputs.sha }}-${{ steps.upstream.outputs.scarcass_sha }}-
 
       - name: Apply project patches
         shell: pwsh

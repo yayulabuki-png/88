@@ -33,7 +33,28 @@ if (-not (Test-Path -LiteralPath (Join-Path $UpstreamPath ".git"))) {
 }
 
 $UpstreamSha = (& git -C $UpstreamPath rev-parse HEAD).Trim()
+$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$ScarcassPath = Join-Path $ProjectRoot "vendor/s-carcass"
+if (-not (Test-Path -LiteralPath (Join-Path $ScarcassPath ".git"))) {
+    throw "The s-carcass submodule is missing: $ScarcassPath"
+}
+$ScarcassSha = (& git -C $ScarcassPath rev-parse HEAD).Trim()
+$PlayerAssetsPath = Join-Path $UpstreamPath "source/ronaldo/88emu/88emuplayer/assets"
+$ScarcassPanelAssets = @(
+    "jv1080_panel.png", "jv1080_lamps.png",
+    "jv2080_panel.png", "jv2080_lamps.png",
+    "xv3080_panel.png", "xv3080_lamps.png"
+)
+foreach ($Asset in $ScarcassPanelAssets) {
+    $SourceAsset = Join-Path $ProjectRoot ("assets/88emu/" + $Asset)
+    if (-not (Test-Path -LiteralPath $SourceAsset)) {
+        throw "Required JV/XV panel asset is missing: $SourceAsset"
+    }
+    Copy-Item -LiteralPath $SourceAsset -Destination (Join-Path $PlayerAssetsPath $Asset) -Force
+}
+Write-Host "Copied $($ScarcassPanelAssets.Count) JV/XV panel assets to 88emuPlayer BinaryData sources."
 Write-Host "Building Gearmulator revision $UpstreamSha"
+Write-Host "Linking s-carcass revision $ScarcassSha (JV-1080 / JV-2080 / XV-3080 only)"
 
 # Add VST3 to the same JUCE target as Standalone, preserving the shared editor and assets.
 $PlayerCMakeLists = Join-Path $UpstreamPath "source/ronaldo/88emu/88emuplayer/CMakeLists.txt"
@@ -101,6 +122,7 @@ $ConfigureArguments = @(
     "-A", "x64",
 
     "-DBUILD_TESTING=OFF",
+    "-DSCARCASS_PROJECT_ROOT=$ProjectRoot",
 
     "-Dgearmulator_BUILD_JUCEPLUGIN=ON",
     "-Dgearmulator_BUILD_JUCEPLUGIN_Standalone=ON",

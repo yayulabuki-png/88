@@ -23,11 +23,11 @@
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88Editor.cpp
 @@ -243,4 +243,5 @@
-             updateLeds(0);
-         }
-+        setGuiScale(m_processor.config().getIntValue("scale", 100));
-         // The analogue output setting names the circuit Auto picks for the current board, and the
-         // MIDI page dims the part groups it lacks.
+ 			updateLeds(0);
+ 		}
++		setGuiScale(m_processor.config().getIntValue("scale", 100));
+ 		// The analogue output setting names the circuit Auto picks for the current board, and the
+ 		// MIDI page dims the part groups it lacks.
 --- a/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
 +++ b/source/ronaldo/88emu/88emuplayer/ui/Emu88EditorLcd.h
 @@ -60,7 +60,23 @@
@@ -56,7 +56,7 @@
  					return;
 --- a/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
 +++ b/source/ronaldo/88emu/88emuplayer/assets/emu88Player.rcss
-@@ -524,23 +524,25 @@
+@@ -123,23 +123,25 @@
  .modelJv1080 .panel, .modelJv2080 .panel, .modelXv3080 .panel { width: 612dp; height: 111.8dp; }
  .scarcassPanel { display: none; position: absolute; left: 0dp; top: 0dp; width: 612dp; height: 111.8dp; }
 -.modelJv1080 .scarcassPanel, .modelJv2080 .scarcassPanel, .modelXv3080 .scarcassPanel { display: block; }

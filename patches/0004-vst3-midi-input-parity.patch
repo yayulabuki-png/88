@@ -22,7 +22,7 @@ diff --git a/source/framework/juce/jucePlayerLib/midiInputRouting.h b/source/fra
 +        });
 +    }
  
-} // namespace jucePlayer
+ } // namespace jucePlayer
 diff --git a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 --- a/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp
 +++ b/source/ronaldo/88emu/88emuplayer/Emu88Processor.cpp

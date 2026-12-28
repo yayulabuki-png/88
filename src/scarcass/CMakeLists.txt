@@ -5,6 +5,11 @@ if(NOT SCARCASS_THIRDPARTY OR NOT EXISTS "${SCARCASS_THIRDPARTY}/sljit/sljit_src
     message(FATAL_ERROR "SCARCASS_THIRDPARTY must point to s-carcass/thirdparty")
 endif()
 
+# Windows supplies backslash-separated absolute paths. Normalize before embedding
+# them in quoted CMake source-file arguments, where sequences such as \\a are escapes.
+file(TO_CMAKE_PATH "${SCARCASS_ROOT}" SCARCASS_ROOT)
+file(TO_CMAKE_PATH "${SCARCASS_THIRDPARTY}" SCARCASS_THIRDPARTY)
+
 set(SCARCASS_SOURCE_DIR "${SCARCASS_ROOT}/src")
 
 add_library(scarcass_sljit STATIC "${SCARCASS_THIRDPARTY}/sljit/sljit_src/sljitLir.c")

@@ -1,9 +1,9 @@
 --- a/source/ronaldo/88emu/88lib/hardwareDevice.h
 +++ b/source/ronaldo/88emu/88lib/hardwareDevice.h
-@@ -30,6 +30,7 @@
- 	class Nu10b;
- 	class Nu20b;
- 	class Miig5;
+@@ -30,6 +30,4 @@
+-	class Nu10b;
+-	class Nu20b;
+-	class Miig5;
 +	class ScarcassBoard;
  	class Mv30;
  	class ProE;
@@ -21,9 +21,11 @@
  		std::unique_ptr<synthLib::MidiRateLimiter> m_sc55MidiIn;
 --- a/source/ronaldo/88emu/88lib/hardwareDevice.cpp
 +++ b/source/ronaldo/88emu/88lib/hardwareDevice.cpp
-@@ -12,6 +12,7 @@
- #include "88lib/boards/nu10b.h"
- #include "88lib/boards/nu20b.h"
+@@ -10,8 +10,6 @@
+-#include "88lib/boards/miig5.h"
+ #include "88lib/boards/mv30.h"
+-#include "88lib/boards/nu10b.h"
+-#include "88lib/boards/nu20b.h"
  #include "88lib/boards/proe.h"
 +#include "scarcass/ScarcassBoard.h"
  #include "hardwareLib/lcdfonts.h"
@@ -260,7 +262,16 @@
  		silenceActiveChannels();
 --- a/source/ronaldo/88emu/88lib/CMakeLists.txt
 +++ b/source/ronaldo/88emu/88lib/CMakeLists.txt
-@@ -226,0 +227,11 @@
+@@ -26,8 +26,5 @@
+ 	boards/cm32p.cpp boards/cm32p.h
+ 	boards/cm64.cpp boards/cm64.h
+ 	boards/laBoard.cpp boards/laBoard.h
+-	boards/miig5.cpp boards/miig5.h
+ 	boards/mv30.cpp boards/mv30.h boards/mv30types.h
+-	boards/nu10b.cpp boards/nu10b.h
+-	boards/nu20b.cpp boards/nu20b.h
+ 	boards/proe.cpp boards/proe.h
+@@ -226,0 +224,11 @@
 +
 +# Isolated s-carcass integration: only JV-1080, JV-2080 and XV-3080 are registered.
 +if(NOT SCARCASS_PROJECT_ROOT)

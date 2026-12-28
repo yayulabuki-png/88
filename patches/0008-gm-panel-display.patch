@@ -1,6 +1,6 @@
 --- a/source/ronaldo/88emu/88lib/deviceModel.h
 +++ b/source/ronaldo/88emu/88lib/deviceModel.h
-@@ -223,18 +223,17 @@
+@@ -223,19 +223,18 @@
  		return _model == DeviceModel::ProE;
  	}
  

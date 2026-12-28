@@ -279,9 +279,9 @@
 +			});
  		}
  		// The SC-8850's and SC-880's VALUE encoders and the PRO-E's TEMPO / VALUE dial.
- -		for(const auto* id : {"bt8850Value", "bt880Value", "btProEDial"})
+-		for(const auto* id : {"bt8850Value", "bt880Value", "btProEDial"})
 +		for(const auto* id : {"bt8850Value", "bt880Value", "btProEDial", "btJv1080Value", "btJv2080Value", "btXv3080Value"})
-@@ -530,6 +579,12 @@
+@@ -530,6 +580,12 @@
  			for(const auto& binding : g_sc880Buttons) add(binding);
  		else if(_model == emu88Lib::DeviceModel::ProE)
  			for(const auto& binding : g_proeButtons) add(binding);
@@ -294,7 +294,7 @@
  		else if(_model == emu88Lib::DeviceModel::Sk88Pro)
  		{
  			// The SC-88Pro faces the SK-88Pro has no switch for stay on the artwork, disabled.
-@@ -604,6 +659,92 @@
+@@ -604,6 +660,92 @@
  			// The bezel's only driven lamp, bit 0 of the board's leds(); POWER is painted on.
  			assign({"ledCmMidi"});
  			break;
@@ -387,7 +387,7 @@
  		case emu88Lib::DeviceModel::ProE:
  			// emu88Lib::ProELed bit order: the lamps of the arranger switches, the four beat lamps, then the
  			// reverb's and the setup menus'.
-@@ -728,6 +786,26 @@
+@@ -728,6 +870,26 @@
  		const auto isSk = model == emu88Lib::DeviceModel::Sk88Pro;
  		const auto is880 = model == emu88Lib::DeviceModel::Sc880;
  

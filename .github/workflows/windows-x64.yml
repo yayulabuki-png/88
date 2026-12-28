@@ -39,7 +39,6 @@ jobs:
           ref: e9108b3c51187e6aae868d2cd856ec2f5600938e
           path: vendor/gearmulator
           submodules: recursive
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Record upstream revision

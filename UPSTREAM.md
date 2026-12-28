@@ -28,11 +28,15 @@ git -C vendor/gearmulator add -N path/to/new-file
 git -C vendor/gearmulator diff --binary > patches/0001-short-description.patch
 ```
 
+## GM-only JV/XV integration
+
+The 88emu integration uses the s-carcass JV-1080, JV-2080 and XV-3080 board implementations while preserving Gearmulator's existing GM-module classification and display labels. At startup the adapter performs the original firmware key sequence for each board, checks `scemu_mode()` for `SCEMU_MODE_GM`, and rejects the device if GM mode is not reached. The UI does not expose the models as full patch/performance/rhythm instruments.
+
 ## Build cache
 
 The hosted workflow uses two independent cache layers:
 
-1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64`, preserving the CMake generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, panel assets, scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
+1. `actions/cache` restores `vendor/gearmulator/build-88emu-win64`, preserving the CMake generator state, dependency discovery and unchanged build outputs. Its primary key includes the pinned Gearmulator and s-carcass revisions plus hashes of patches, integration sources, build scripts and workflow configuration. A restore prefix allows a previous build for the same pair of upstream revisions to seed the next incremental build after ordinary project edits.
 2. `mozilla-actions/sccache-action` provides the shared compiler cache. CMake uses `sccache` as the C and C++ compiler launcher, with embedded MSVC debug information for cache-compatible object compilation. `SCCACHE_GHA_ENABLED=true` stores cache entries in GitHub Actions cache; each run reports hit/miss statistics.
 
 The two layers are intentionally separate: CMake still decides which translation units need rebuilding, while sccache reuses a matching compilation result even when the CMake build directory is regenerated or restored from a nearby key. Local builds use sccache automatically when installed; otherwise they fall back to ordinary CMake incremental builds.

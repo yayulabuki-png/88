@@ -5,7 +5,7 @@ Place project-specific unified Git patches here, named in application order, for
 - `0001-feature-name.patch`
 - `0002-follow-up.patch`
 
-The Windows x64 workflow applies every `*.patch` file in lexical filename order to a clean checkout of the Gearmulator revision pinned in the workflow. Keep patches based on that revision and rebase them when the upstream pin changes.
+The Windows x64 workflow applies every `*.patch` file in lexical filename order to a clean checkout of the Gearmulator revision pinned in the workflow. The s-carcass integration patch keeps the three supported JV/XV devices classified and labeled as GM-only modules. Keep patches based on that revision and rebase them when the upstream pin changes.
 
 Create a patch from a local Gearmulator checkout with:
 

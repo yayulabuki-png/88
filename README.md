@@ -4,7 +4,7 @@ Windows x64 development workspace for extending **88emu** from [dsp56300/gearmul
 
 This repository keeps our changes as small, reviewable patches instead of copying only the 88emu directory. Gearmulator's 88emu depends on shared emulation, hardware and JUCE code plus Git submodules, so CI checks out the complete upstream tree before applying our patches.
 
-The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data. The s-carcass engine sources are integrated for JV-1080, JV-2080 and XV-3080 only; other s-carcass boards are deliberately not registered in 88emu.
+The Windows x64 CI also builds and runs the focused `hardwareDevice` regression test with JUCE input enabled. It checks that DAW MIDI events are delivered to every supported logical part port while preserving event offsets and message data. The s-carcass engine sources are integrated for JV-1080, JV-2080 and XV-3080 only; each is driven into its firmware General MIDI mode at startup, and startup fails if that mode cannot be confirmed. These remain GM-only modules in 88emu: non-GM patch/performance/rhythm operation and model-specific front-panel UI are not exposed. Other s-carcass boards are deliberately not registered.
 
 ## Current target
 
@@ -79,9 +79,9 @@ Gearmulator is licensed under **GNU GPL v3**. Any distributed derivative work th
 
 ## JV-1080 / JV-2080 / XV-3080 integration
 
-The [s-carcass fork](https://github.com/yayulabuki-png/s-carcass), based on [superctr/sound-carcass](https://github.com/superctr/sound-carcass), supplies the board emulation, LCD/bitmap display, front-panel buttons and dial, LED state, expansion slots, data cards, NVRAM, save states and MIDI/audio engine for exactly three devices: JV-1080, JV-2080 and XV-3080. The 88emu adapter exposes these three model entries only; unrelated models and their ROM/card bundles are not added to the 88emu registry.
+The [s-carcass fork](https://github.com/yayulabuki-png/s-carcass), based on [superctr/sound-carcass](https://github.com/superctr/sound-carcass), supplies the CPU, DSP, board firmware, MIDI and audio engine for exactly three devices: JV-1080, JV-2080 and XV-3080. The adapter preserves their GM-module identity and runs the firmware's own GM-entry sequence (SHIFT + PERFORM on both JV models; the GM key on XV-3080), then verifies `scemu_mode()` reports GM before the device is accepted. This deliberately retains only the GM sound bank path in 88emu; model-specific front-panel UI and other s-carcass boards are not registered.
 
-The source is pinned as the `vendor/s-carcass` Git submodule and compiled into the 88emu engine. Small Windows/MSVC portability changes required by the 88emu build are kept as ordered patches under `patches-scarcass/` and applied to the submodule working tree only during the build; they do not modify the upstream s-carcass branch. Panel graphics are kept under `assets/88emu/` and are registered in the shared Standalone/VST3 BinaryData target. ROM and firmware images are never included in this repository or its build artifacts.
+The source is pinned as the `vendor/s-carcass` Git submodule and compiled into the 88emu engine. Small Windows/MSVC portability changes required by the 88emu build are kept as ordered patches under `patches-scarcass/` and applied to the submodule working tree only during the build; they do not modify the upstream s-carcass branch. ROM and firmware images are never included in this repository or its build artifacts.
 
 Initialize it after cloning with:
 

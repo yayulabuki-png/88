@@ -16,7 +16,7 @@
 
 namespace emu88Lib
 {
-    // The s-carcass adapter is deliberately limited to JV-1080, JV-2080 and XV-3080.
+    // These three s-carcass boards are initialized in their firmware GM mode only.
     class ScarcassBoard
     {
     public:
@@ -68,6 +68,10 @@ namespace emu88Lib
             std::vector<uint8_t> bytes;
             size_t offset = 0;
         };
+
+        void runSilent(uint32_t frames);
+        void tapButton(scemu_button_t button, uint32_t holdFrames, uint32_t gapFrames);
+        bool enterGmMode();
 
         static void midiOutThunk(int port, const uint8_t* bytes, size_t count, void* user);
         void midiOut(const uint8_t* bytes, size_t count);

@@ -272,39 +272,3 @@
 +target_include_directories(88lib PUBLIC "${SCARCASS_PROJECT_ROOT}/src")
 +target_link_libraries(88lib PUBLIC scarcass_three_models)
 
---- a/source/ronaldo/88emu/88lib/deviceModel.h
-+++ b/source/ronaldo/88emu/88lib/deviceModel.h
-@@ -225,9 +225,9 @@
- 
- 	// Modules that run in their GM mode and nothing else: construction sets them up, and they
- 	// have no panel or display here.
-+	constexpr bool isGmModuleModel(const DeviceModel)
--	constexpr bool isGmModuleModel(const DeviceModel _model)
- 	{
-+		return false;
--		return _model == DeviceModel::Nu10b || _model == DeviceModel::Nu20b || _model == DeviceModel::Miig5;
- 	}
- 
- 	// The CM-32L's display is a service screen the case has no window for: the firmware
---- a/source/ronaldo/88emu/88lib/deviceModel.cpp
-+++ b/source/ronaldo/88emu/88lib/deviceModel.cpp
-@@ -29,8 +29,8 @@
- 			{"SCC-1A", "scc1a", 1},
- 			{"CM-64", "cm64", 1},
- 			{"CM-32L", "cm32l", 1},
-+			{"JV-1080", "nu10b", 1},
-+			{"XV-3080", "miig5", 1},
--			{"JV-1080 (GM mode)", "nu10b", 1},
--			{"XV-3080 (GM mode)", "miig5", 1},
- 			{"MT-32 1.x (experimental)", "mt321x", 1},
- 			{"MT-32 2.x", "mt322x", 1},
- 			{"CM-32LN (experimental)", "cm32ln", 1},
-@@ -38,7 +38,7 @@
- 			{"SK-88Pro", "sk88pro", 2},
- 			{"SC-880", "sc880", 2},
- 			{"PRO-E", "proe", 1},
-+			{"JV-2080", "nu20b", 1},
--			{"JV-2080 (GM mode)", "nu20b", 1},
- 		}};
- 	}
- 

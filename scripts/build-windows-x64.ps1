@@ -50,6 +50,32 @@ $ScarcassSha = (& git -C $ScarcassPath rev-parse HEAD).Trim()
 Write-Host "Building Gearmulator revision $UpstreamSha"
 Write-Host "Linking s-carcass revision $ScarcassSha (JV-1080 / JV-2080 / XV-3080 only)"
 
+# Gearmulator hard-codes /Zi in both Release flag strings. CMake's Embedded
+# format adds /Z7 for sccache; retaining /Zi makes sccache try to collect a
+# per-target PDB that the compiler does not emit with /Z7. Normalize the pinned
+# upstream file explicitly and fail if its expected two flag sites change.
+$BaseCMakeLists = Join-Path $UpstreamPath "source/cmake/base.cmake"
+if (-not (Test-Path -LiteralPath $BaseCMakeLists)) {
+    throw "Gearmulator MSVC base CMake file was not found: $BaseCMakeLists"
+}
+$BaseCMake = [System.IO.File]::ReadAllText($BaseCMakeLists)
+$ReleaseDebugFlag = " /Zi /Oi /Ot"
+$ReleaseDebugFlagCount = [regex]::Matches($BaseCMake, [regex]::Escape($ReleaseDebugFlag)).Count
+$LegacyDebugComment = "# /Zi Generate Debug Info PDB"
+if ($ReleaseDebugFlagCount -ne 2 -or -not $BaseCMake.Contains($LegacyDebugComment)) {
+    throw "Unexpected Gearmulator MSVC Release debug flags; review the sccache Embedded debug-info setup."
+}
+$BaseCMake = $BaseCMake.Replace($ReleaseDebugFlag, " /Oi /Ot")
+$BaseCMake = $BaseCMake.Replace(
+    $LegacyDebugComment,
+    "# Debug information format is selected through CMAKE_MSVC_DEBUG_INFORMATION_FORMAT."
+)
+if ([regex]::Matches($BaseCMake, "/Zi").Count -ne 0) {
+    throw "The legacy /Zi compiler flag remains after MSVC debug-info normalization."
+}
+[System.IO.File]::WriteAllText($BaseCMakeLists, $BaseCMake, [System.Text.UTF8Encoding]::new($false))
+Write-Host "MSVC Release flags normalized: CMake Embedded (/Z7) is the sole compiler debug-information format."
+
 # Add VST3 to the same JUCE target as Standalone, preserving the shared editor and assets.
 $PlayerCMakeLists = Join-Path $UpstreamPath "source/ronaldo/88emu/88emuplayer/CMakeLists.txt"
 if (-not (Test-Path -LiteralPath $PlayerCMakeLists)) {
